@@ -32,6 +32,20 @@
   <div class="container">
     <div class="project-grid">
       <div class="card">
+        <div class="card-body">
+          <p class="badge-row"><strong>M.Sc. thesis</strong> <span class="badge">Ongoing</span></p>
+          <h3>Sim-to-Real Transfer of a VLA Policy for Dual-Arm Manipulation</h3>
+          <p>Two-stage recipe for industrial VLA skills: a <strong>GR00T</strong> base policy trained on synthetic
+             demonstrations with trajectory randomization and two guidance heads (target pose, subtask), then an
+             improvement loop with <strong>DAgger</strong> corrections from teleoperation or simulation, and residual RL.</p>
+          <p class="stack"><strong>Stack:</strong> NVIDIA GR00T, Isaac Sim, teleoperation, DAgger, residual RL</p>
+          <div class="card-links">
+            <a href="projects/sim2real-vla.html">Details →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
         <div class="card-thumb"><a href="projects/ants.html"><img src="assets/images/projects/ants/demo.gif" alt="ANTS Studio demo: phone clip, hand tracking and simulated rollout"></a></div>
         <div class="card-body">
           <p class="badge-row"><span class="badge">Meta Global AI Hackathon</span> <span class="badge">Submitted</span></p>
@@ -51,7 +65,7 @@
         <div class="card-body">
           <h3>hurobo: From Phone Video of a Human Hand to a Robot Policy</h3>
           <p>Train <strong>SmolVLA</strong> on LIBERO bowl-on-plate demos generated from phone videos of a
-             human hand (<strong>100</strong> verified episodes), with <strong>Gaussian-splat</strong> scans
+             human hand (<strong>100</strong> successful episodes generated from 12 clips), with <strong>Gaussian-splat</strong> scans
              of the real scene. Fine-tuned policy reaches <strong>14/20</strong> on held-out layouts.</p>
           <div class="card-links">
             <a href="projects/hurobo.html">Details →</a>
@@ -77,7 +91,7 @@
         <div class="card-thumb"><a href="projects/model-compression.html"><img src="assets/images/projects/model-compression/pruning-granularity.png" alt="Model Compression"></a></div>
         <div class="card-body">
           <h3>Model Compression: Pruning & Knowledge Distillation</h3>
-          <p>Optimize MobileNetV2 using pruning and knowledge distillation to compress a
+          <p>Optimize MobileNetV2 using pruning and knowledge distillation to compress an
              object recognition model while preserving accuracy.</p>
           <div class="card-links">
             <a href="projects/model-compression.html">Details →</a>

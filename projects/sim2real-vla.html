@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Two-Stage Recipe for Industrial VLA Skills — Alfredo Wijaya Hardjoprawiro</title>
+<meta name="description" content="Methods of a two-stage recipe that takes a VLA policy from synthetic demonstrations to a reliable industrial skill: guidance heads, DAgger in real and in simulation, residual RL.">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<style>
+  .claim { font-size: 1.12rem; line-height: 1.5; border-left: 3px solid var(--accent); padding: 0.2rem 0 0.2rem 0.9rem; margin: 0 0 1.2rem; }
+  .fig { margin: 1.2rem 0; }
+  .fig img, .fig video { display: block; width: 100%; border-radius: 6px; }
+  .fig img { cursor: zoom-in; }
+  .fig img.zoomed {
+    position: fixed; top: 50%; left: 50%; width: auto; max-width: 94vw; max-height: 92vh;
+    transform: translate(-50%, -50%); z-index: 1000; cursor: zoom-out;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.85); background: #fff;
+  }
+  .fig figcaption { color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem; }
+  .pipeline { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.5rem; margin: 1.2rem 0; counter-reset: step; }
+  .pipeline .step {
+    position: relative; background: var(--bg-alt); border: 1px solid var(--border); border-radius: 8px;
+    padding: 0.6rem 0.65rem; font-size: 0.82rem; line-height: 1.35;
+  }
+  .pipeline .step::before {
+    counter-increment: step; content: counter(step); display: inline-block; width: 1.35rem; height: 1.35rem;
+    border-radius: 50%; background: var(--accent); color: #fff; text-align: center; font-weight: 700;
+    font-size: 0.78rem; line-height: 1.35rem; margin-bottom: 0.3rem;
+  }
+  .pipeline .step strong { display: block; font-size: 0.9rem; margin-bottom: 0.15rem; }
+  .pipeline .step:not(:last-child)::after {
+    content: "→"; position: absolute; right: -0.48rem; top: 40%; color: var(--text-muted); font-size: 0.9rem;
+  }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; margin: 1rem 0 0.4rem; }
+  .kpi { border: 1px solid var(--border); border-radius: 8px; padding: 0.7rem 0.8rem; }
+  .kpi .num { font-size: 1.45rem; font-weight: 700; color: var(--accent); line-height: 1.1; }
+  .kpi .txt { font-size: 0.82rem; color: var(--text-muted); margin-top: 0.25rem; line-height: 1.35; }
+  @media (max-width: 760px) {
+    .pipeline { grid-template-columns: repeat(2, 1fr); }
+    .pipeline .step::after { display: none; }
+    .kpis { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="container">
+    <a class="brand" href="../index.html">Personal Homepage</a>
+    <button class="nav-toggle" aria-label="Toggle navigation">☰</button>
+    <ul>
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../projects.html" class="active">Projects</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="project-header">
+  <div class="container">
+    <h1>A Two-Stage Recipe for Industrial VLA Skills: Sim-to-Real Transfer</h1>
+    <p class="meta">M.Sc. thesis project in industrial robotics · since 02/2026 · ongoing</p>
+    <ul class="tag-list">
+      <li class="tag">Vision-Language-Action (VLA)</li>
+      <li class="tag">NVIDIA GR00T</li>
+      <li class="tag">Isaac Sim</li>
+      <li class="tag">Sim-to-Real</li>
+      <li class="tag">DAgger</li>
+      <li class="tag">Residual RL</li>
+    </ul>
+  </div>
+</header>
+
+<section>
+  <div class="container">
+    <h2>Overview</h2>
+    <p class="claim">
+      Stage 1 trains a base VLA policy on synthetic demonstrations only. Stage 2 is a loop that deploys it,
+      collects corrections where it fails and retrains it, until the success rate is good enough to release.
+    </p>
+    <p><strong>Stage 1, base policy:</strong> trajectory randomization in the scripted demonstrations, and two
+      guidance heads trained next to the actions: a target-pose head (where the gripper must be at the end of the
+      current subtask) and a subtask head (which phase the task is in).</p>
+    <p><strong>Stage 2, improvement loop:</strong> DAgger with corrections from real teleoperation, DAgger with
+      corrections generated in simulation from replayed real rollouts, and residual reinforcement learning on top of
+      the frozen base policy.</p>
+    <p>Illustrated method figures are coming. Results are not shown because the thesis is under NDA.</p>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>Alfredo Wijaya Hardjoprawiro — M.Sc. Artificial Intelligence, TH Ingolstadt</p>
+    <div class="links">
+      <a href="mailto:alh7017@thi.de">alh7017@thi.de</a>
+      <a href="mailto:alfredowijaya@gmail.com">alfredowijaya@gmail.com</a>
+      <a href="https://github.com/alfredowh" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/alfredowijaya" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://alfredowh.github.io" target="_blank" rel="noopener">alfredowh.github.io</a>
+    </div>
+  </div>
+</footer>
+
+<script src="../js/main.js"></script>
+</body>
+</html>
