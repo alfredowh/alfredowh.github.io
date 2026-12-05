@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GRAFT: Generative Recovery And Fallback Trees — Alfredo Wijaya Hardjoprawiro</title>
+<meta name="description" content="Agentic behavior trees for robots: when the main policy fails in production, the robot writes a recovery, tests it in a digital twin, and keeps it in its tree.">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<style>
+  .split { display: grid; grid-template-columns: minmax(240px, 360px) 1fr; gap: 2.2rem; align-items: start; }
+  .split video { display: block; width: 100%; border-radius: 10px; background: #000; }
+  .split .cap { color: var(--text-muted); font-size: 0.82rem; margin: 0.45rem 0 0; }
+  .claim { font-size: 1.12rem; line-height: 1.5; border-left: 3px solid var(--accent); padding: 0.2rem 0 0.2rem 0.9rem; margin: 0 0 1.3rem; }
+  .steps { list-style: none; padding: 0; margin: 0 0 1.3rem; counter-reset: step; display: grid; gap: 0.7rem; }
+  .steps li { position: relative; padding-left: 2.2rem; line-height: 1.45; }
+  .steps li::before {
+    counter-increment: step; content: counter(step); position: absolute; left: 0; top: 0.05rem;
+    width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--accent); color: #fff;
+    text-align: center; font-weight: 700; font-size: 0.8rem; line-height: 1.5rem;
+  }
+  .steps strong { display: block; }
+  .note { color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; margin: 0 0 1rem; }
+  .doc-link a { font-weight: 600; }
+  @media (max-width: 760px) {
+    .split { grid-template-columns: 1fr; gap: 1.4rem; }
+    .split video { max-width: 420px; margin: 0 auto; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="container">
+    <a class="brand" href="../index.html">Personal Homepage</a>
+    <button class="nav-toggle" aria-label="Toggle navigation">☰</button>
+    <ul>
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../projects.html" class="active">Projects</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="project-header">
+  <div class="container">
+    <h1>GRAFT: Generative Recovery And Fallback Trees</h1>
+    <p class="tagline">Agentic behavior trees for robots that recover when they fail in production</p>
+    <p class="meta">Personal project · 11/2026 – 12/2026 · simulation prototype</p>
+    <ul class="tag-list">
+      <li class="tag">Behavior trees</li>
+      <li class="tag">Code as policy</li>
+      <li class="tag">VLA</li>
+      <li class="tag">Digital twin</li>
+      <li class="tag">MuJoCo</li>
+      <li class="tag">Unitree G1</li>
+    </ul>
+  </div>
+</header>
+
+<section>
+  <div class="container split">
+    <div>
+      <video controls playsinline preload="metadata" poster="../assets/images/projects/graft/poster.jpg">
+        <source src="../assets/images/projects/graft/recovery.mp4" type="video/mp4">
+      </video>
+      <p class="cap">49 s, with voice. Simulated Unitree G1 humanoid in MuJoCo.</p>
+    </div>
+    <div>
+      <p class="claim">
+        A robot in production meets things its policy never saw. Instead of calling an operator
+        every time, GRAFT lets the robot <strong>write a recovery, test it in a digital twin, and keep it</strong>
+        in its behavior tree.
+      </p>
+      <ol class="steps">
+        <li><strong>Run</strong>The job runs as a behavior tree. The main policy is one node in it:
+          code as policy, or a robot foundation model such as a VLA or a WAM.</li>
+        <li><strong>Detect</strong>Camera checks after each step and a runtime monitor catch the failure.</li>
+        <li><strong>Ask or recover</strong>The robot asks a person: fix it by hand, or recover alone.
+          For autonomous recovery, a code model writes a short recovery program.</li>
+        <li><strong>Rehearse and keep</strong>The program runs in a digital twin first. Only if it works
+          does the robot run it, and the tree gets a new version.</li>
+      </ol>
+      <p class="note">
+        Tested with a code policy and SmolVLA, in simulation only. Related work:
+        <a href="https://arxiv.org/abs/2409.13356" target="_blank" rel="noopener">BETR-XP-LLM</a>
+        (Styrud et al.) also expands behavior trees with an LLM after a failure. GRAFT adds a twin
+        rehearsal before the robot moves, and an operator who decides when the robot may try.
+      </p>
+      <p class="doc-link">
+        <a href="https://github.com/alfredowh/graft" target="_blank" rel="noopener">Code on GitHub</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>Alfredo Wijaya Hardjoprawiro — M.Sc. Artificial Intelligence, TH Ingolstadt</p>
+    <div class="links">
+      <a href="mailto:alh7017@thi.de">alh7017@thi.de</a>
+      <a href="mailto:alfredowijaya@gmail.com">alfredowijaya@gmail.com</a>
+      <a href="https://github.com/alfredowh" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/alfredowijaya" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://alfredowh.github.io" target="_blank" rel="noopener">alfredowh.github.io</a>
+    </div>
+  </div>
+</footer>
+
+<script src="../js/main.js"></script>
+</body>
+</html>

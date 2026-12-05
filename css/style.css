@@ -291,6 +291,7 @@ section h2 {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
+  align-items: flex-start;
   margin: 0 0 0.5rem;
 }
 
@@ -307,6 +308,10 @@ section h2 {
 
 .card-body p.stack {
   font-size: 0.85rem;
+}
+
+.card-body .badge-row {
+  flex: 0 0 auto; /* the description takes the spare height, not the badges */
 }
 
 /* Timeline */
