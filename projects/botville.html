@@ -25,8 +25,15 @@
   .note { color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; margin: 0 0 1rem; }
   .doc-link { display: flex; flex-wrap: wrap; gap: 1.2rem; }
   .doc-link a { font-weight: 600; }
+  .shots { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 1rem; margin: 0; }
+  .shots figure { margin: 0; }
+  .shots img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 8px; border: 1px solid rgba(0, 0, 0, 0.08); }
+  .shots figcaption { color: var(--text-muted); font-size: 0.82rem; line-height: 1.4; margin-top: 0.4rem; }
+  .shots figcaption b { color: var(--text); }
+  .row-title { margin: 0 0 0.9rem; }
   @media (max-width: 760px) {
     .split { grid-template-columns: 1fr; gap: 1.4rem; }
+    .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>
 </head>
@@ -47,7 +54,7 @@
   <div class="container">
     <h1>Botville: Supervise a Household Humanoid</h1>
     <p class="tagline">A game-like front end, inspired by life-sim games like The Sims, to deploy and supervise a household humanoid on a physics backend</p>
-    <p class="meta">Personal project · 11/2026 – 12/2026 · playable in the browser</p>
+    <p class="meta">Personal project · 11/2026 – 12/2026 · playable in the browser · v0.10.3</p>
     <ul class="tag-list">
       <li class="tag">UI/UX design</li>
       <li class="tag">Unitree G1</li>
@@ -56,6 +63,8 @@
       <li class="tag">Multi-agent path planning</li>
       <li class="tag">WebAssembly</li>
       <li class="tag">three.js</li>
+      <li class="tag">Hand tracking</li>
+      <li class="tag">Inverse kinematics</li>
     </ul>
   </div>
 </header>
@@ -63,10 +72,10 @@
 <section>
   <div class="container split">
     <div>
-      <video autoplay muted loop playsinline preload="metadata" poster="../assets/images/projects/botville/poster.jpg">
-        <source src="../assets/images/projects/botville/demo.mp4" type="video/mp4">
+      <video autoplay muted loop playsinline preload="metadata" poster="../assets/images/projects/botville/gameplay.jpg">
+        <source src="../assets/images/projects/botville/gameplay.mp4" type="video/mp4">
       </video>
-      <p class="cap">The main view: two residents at home, and the robot clearing the table. Simulation.</p>
+      <p class="cap">The main view (v0.10.3, 3× speed): Simi leaves its dock, clears the breakfast table and loads the dishwasher while Miko and Mika watch TV. Simulation.</p>
     </div>
     <div>
       <p class="claim">
@@ -83,6 +92,8 @@
           limit. Change the furniture and see which chores it gains.</li>
         <li><strong>Take over</strong>Watch a job through its eyes and take its hand with keys, a
           gamepad, touch or your own hand on the webcam. More below.</li>
+        <li><strong>Drive it yourself</strong>Walk it around the home, or steer one hand in 3D and
+          turn it at the wrist; inverse kinematics bends the arm.</li>
       </ol>
       <p class="note">
         Simulation only: a Unitree G1 in MuJoCo, 20 rollouts per measured situation. The residents'
@@ -98,10 +109,22 @@
 </section>
 
 <section>
+  <div class="container">
+    <h2 class="row-title">How it plays</h2>
+    <div class="shots">
+      <figure><img src="../assets/images/projects/botville/home.jpg" alt="The home with Miko, Mika and the robot" loading="lazy"><figcaption><b>The home.</b> Miko and Mika live their day; an orb above each head shows their mood.</figcaption></figure>
+      <figure><img src="../assets/images/projects/botville/kitchen.jpg" alt="The robot picks up the knife while Miko cooks" loading="lazy"><figcaption><b>Jobs on its own.</b> Simi tidies up while Miko cooks.</figcaption></figure>
+      <figure><img src="../assets/images/projects/botville/why-not.jpg" alt="Taking a drink is out of reach, measured 0 of 20" loading="lazy"><figcaption><b>Why it can't.</b> The drinks shelf is out of its measured reach (0 of 20).</figcaption></figure>
+      <figure><img src="../assets/images/projects/botville/mood.jpg" alt="Mika's mood, its reasons and her needs" loading="lazy"><figcaption><b>Mood with reasons.</b> Mika's needs, and what raised or lowered her mood.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section>
   <div class="container split">
     <div>
-      <img class="wide" src="../assets/images/projects/botville/teleop.gif" alt="Teleoperating the G1 in live physics: the hand goes to the bowl rim, closes the pinch and lifts; the success monitor compares you with the measured program" loading="lazy">
-      <p class="cap">Taking over in live physics: drive the hand to the bowl rim, close the pinch, lift. The success monitor shows your result next to the measured program's.</p>
+      <img class="wide" src="../assets/images/projects/botville/webcam-takeover.jpg" alt="Webcam takeover seen through the robot's eyes: the webcam picture with the tracked hand at the top left, the robot's hand at the bowl on the table" loading="lazy">
+      <p class="cap">Webcam takeover, through Simi's eyes: the hand in the webcam (top left, the tracked hand drawn in green) steers Simi's right hand to the bowl, in live physics, while the panel shows the program it took over from. Screenshot of v0.10.3, with a recorded clip of a hand as the camera.</p>
     </div>
     <div>
       <h2>Take over: teleoperate the robot</h2>
@@ -128,6 +151,66 @@
         the measured rollout instead. Not yet tried with a real gamepad or a person at a webcam, and no human
         success rates are reported yet.
       </p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="shots">
+      <figure><img src="../assets/images/projects/botville/teleop.gif" alt="Teleoperating the G1 in live physics: the hand goes to the bowl rim, closes the pinch and lifts" loading="lazy"><figcaption><b>Keys:</b> the hand to the bowl rim, close the pinch, lift; the monitor scores you next to the program.</figcaption></figure>
+      <figure><img src="../assets/images/projects/botville/eyes.jpg" alt="The Eyes camera: the view from the G1's head, looking at its hands during a live chore" loading="lazy"><figcaption><b>Eyes:</b> the robot's head camera, as its program closes the hand on a bowl.</figcaption></figure>
+      <figure><img src="../assets/images/projects/botville/touch.jpg" alt="Touch takeover: drag to move the hand, with Open, Grip and Close buttons" loading="lazy"><figcaption><b>Touch:</b> drag to move the hand; Open, Grip, Close.</figcaption></figure>
+      <figure><img src="../assets/images/projects/botville/webcam-hand.jpg" alt="Webcam frame of a hand gripping a bowl, with the 21 tracked hand landmarks drawn on it" loading="lazy"><figcaption><b>Webcam:</b> MediaPipe tracks 21 points of your hand, locally; a pinch closes the robot's hand.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container split">
+    <div>
+      <img class="wide" src="../assets/images/projects/botville/drive.jpg" alt="Driving the G1 in Hands mode on a phone: the right hand raised and gripping, two joysticks at the bottom" loading="lazy">
+      <p class="cap">Hands mode on touch: the right hand raised and gripping; the joysticks move it, Turn tilts and turns it, GL and GR grip.</p>
+    </div>
+    <div>
+      <h2>Drive it yourself</h2>
+      <p>
+        Drive works any time, also when the robot has nothing to do. It takes no jobs while you drive, and
+        stop gives it back. Pick keys, a gamepad or touch joysticks.
+      </p>
+      <ol class="steps">
+        <li><strong>Walk</strong>It walks one floor tile at a time where you push, around furniture and
+          people, and raises and reaches its arms.</li>
+        <li><strong>Hands</strong>It stands, and you steer one hand to a point in front of it in 3D and
+          turn it at the wrist (twist, tilt, turn). Inverse kinematics bends the shoulder and elbow within
+          the G1's joint limits to keep the palm on the point. Left or right hand; each grips on its own.</li>
+      </ol>
+      <p class="note">The drive pose is drawn on the model, not simulated in physics.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container split">
+    <div>
+      <div class="shots" style="--n:2">
+        <figure><img src="../assets/images/projects/botville/build.jpg" alt="Build mode with the furniture catalogue by room" loading="lazy"><figcaption><b>Build:</b> furniture by room, walls, more robots.</figcaption></figure>
+        <figure><img src="../assets/images/projects/botville/robot.jpg" alt="The robot's details: specs and its measured skills with their programs" loading="lazy"><figcaption><b>Its skills:</b> each one a program, measured in physics.</figcaption></figure>
+      </div>
+    </div>
+    <div>
+      <h2>Build, share, plan a fleet</h2>
+      <p>
+        Build mode pauses time: place and move furniture, draw walls, add G1s (each gets its own dock), or
+        start from three preset homes. Share a home as a link; the layout travels in the URL. Several robots
+        split the jobs and plan collision-free paths in space and time (cooperative space-time A*).
+      </p>
+      <p>
+        A benchmark simulates whole days per home and fleet. In the starter apartment furnished for people,
+        a G1 serves no drinks (the shelf is out of its measured reach); with robot-friendly furniture it keeps
+        the home at 95.7 comfort and brings 99% of drinks on time.
+      </p>
+      <p class="note">Simulation, with assumed needs and mood rates; robot specs are illustrative.</p>
     </div>
   </div>
 </section>
