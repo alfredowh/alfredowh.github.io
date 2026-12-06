@@ -9,10 +9,8 @@
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <style>
   .split { display: grid; grid-template-columns: minmax(300px, 1.15fr) 1fr; gap: 2.2rem; align-items: start; }
-  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
-  .shots figure { margin: 0; }
-  .shots img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; border: 1px solid rgba(0, 0, 0, 0.08); }
-  .shots figcaption { color: var(--text-muted); font-size: 0.8rem; line-height: 1.35; margin-top: 0.3rem; }
+  .split video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; background: #000; }
+  .split .cap { color: var(--text-muted); font-size: 0.82rem; margin: 0.45rem 0 0; }
   .claim { font-size: 1.12rem; line-height: 1.5; border-left: 3px solid var(--accent); padding: 0.2rem 0 0.2rem 0.9rem; margin: 0 0 1.3rem; }
   .steps { list-style: none; padding: 0; margin: 0 0 1.3rem; counter-reset: step; display: grid; gap: 0.7rem; }
   .steps li { position: relative; padding-left: 2.2rem; line-height: 1.45; }
@@ -62,11 +60,11 @@
 
 <section>
   <div class="container split">
-    <div class="shots">
-      <figure><a href="../assets/images/projects/botville/home.jpg" target="_blank" rel="noopener"><img src="../assets/images/projects/botville/home.jpg" alt="Botville's main view: the home with Miko, Mika and the robot" loading="lazy"></a><figcaption>Miko and Mika at home</figcaption></figure>
-      <figure><a href="../assets/images/projects/botville/kitchen.jpg" target="_blank" rel="noopener"><img src="../assets/images/projects/botville/kitchen.jpg" alt="The robot picks up the knife while Miko cooks" loading="lazy"></a><figcaption>Simi tidies up while Miko cooks</figcaption></figure>
-      <figure><a href="../assets/images/projects/botville/why-not.jpg" target="_blank" rel="noopener"><img src="../assets/images/projects/botville/why-not.jpg" alt="The fridge's actions: taking a drink is out of reach, measured 0 of 20" loading="lazy"></a><figcaption>Why it can't: the drinks shelf is too high</figcaption></figure>
-      <figure><a href="../assets/images/projects/botville/mood.jpg" target="_blank" rel="noopener"><img src="../assets/images/projects/botville/mood.jpg" alt="Mika's mood, its reasons and her needs" loading="lazy"></a><figcaption>Mika's mood, its reasons, her needs</figcaption></figure>
+    <div>
+      <video autoplay muted loop playsinline preload="metadata" poster="../assets/images/projects/botville/poster.jpg">
+        <source src="../assets/images/projects/botville/demo.mp4" type="video/mp4">
+      </video>
+      <p class="cap">The main view: two residents at home, and the robot clearing the table. Simulation.</p>
     </div>
     <div>
       <p class="claim">
