@@ -25,12 +25,17 @@
   .tasks { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem; }
   .tasks figure { margin: 0; }
   .tasks video { display: block; width: 100%; border-radius: 8px; background: #000; }
+  .tasks img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top; border-radius: 8px; border: 1px solid var(--border, #d0d7de); }
   .tasks figcaption { color: var(--text-muted); font-size: 0.82rem; margin-top: 0.4rem; }
   .tasks-title { grid-column: 1 / -1; margin: 0; font-size: 1rem; }
   @media (max-width: 760px) {
     .split { grid-template-columns: 1fr; gap: 1.4rem; }
     .split video { max-width: 420px; margin: 0 auto; }
   }
+  .tabs { display: flex; gap: 0.4rem; margin-bottom: 0.5rem; }
+  .tabs button { font: inherit; font-size: 0.85rem; padding: 0.3rem 0.75rem; border-radius: 999px; border: 1px solid var(--border, #d0d7de);
+    background: transparent; color: var(--text-muted); cursor: pointer; }
+  .tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 </style>
 </head>
 <body>
@@ -65,10 +70,10 @@
 <section>
   <div class="container split">
     <div>
-      <video controls playsinline preload="metadata" poster="../assets/images/projects/graft/poster.jpg">
-        <source src="../assets/images/projects/graft/recovery.mp4" type="video/mp4">
-      </video>
-      <p class="cap">49 s, with voice. Simulated Unitree G1 humanoid in MuJoCo.</p>
+      <div class="tabs"><button class="on" data-v="loop">Loop · 23 s</button><button data-v="voice">▶ Demo video · 49 s</button></div>
+      <div class="slot" data-k="loop"><video class="loop" autoplay muted loop playsinline preload="metadata"><source src="../assets/images/projects/graft/infographic_v2.mp4" type="video/mp4"></video></div>
+      <div class="slot" data-k="voice" hidden><video controls playsinline preload="metadata" poster="../assets/images/projects/graft/poster.jpg"><source src="../assets/images/projects/graft/recovery.mp4" type="video/mp4"></video></div>
+      <p class="cap">The loop is silent; the demo video has voice. Simulated Unitree G1 humanoid in MuJoCo.</p>
     </div>
     <div>
       <p class="claim">
@@ -81,7 +86,7 @@
           code as policy, or a robot foundation model such as a VLA or a WAM.</li>
         <li><strong>Detect</strong>Camera checks after each step and a runtime monitor catch the failure.</li>
         <li><strong>Ask or recover</strong>The robot asks a person: fix it by hand, or recover alone.
-          For autonomous recovery, a code model writes a short recovery program.</li>
+          For autonomous recovery, an LLM agent writes a short recovery program.</li>
         <li><strong>Rehearse and keep</strong>The program runs in a digital twin first. Only if it works
           does the robot run it, and the tree gets a new version.</li>
       </ol>
@@ -96,6 +101,17 @@
         <a href="../pdf/graft.pdf">Page as PDF</a>
       </p>
     </div>
+  </div>
+  <div class="container tasks">
+    <h3 class="tasks-title">Inside GRAFT Studio</h3>
+    <figure>
+      <a href="../assets/images/projects/graft/studio_flow.jpg"><img src="../assets/images/projects/graft/studio_flow.jpg" alt="GRAFT Studio process flow: plan and run, recover and escalate, autonomous recovery"></a>
+      <figcaption>Process flow of the deployment phase: run, recover in the tree or ask a person, or recover alone (twin, write, rehearse, run, save).</figcaption>
+    </figure>
+    <figure>
+      <a href="../assets/images/projects/graft/tree_saved.jpg"><img src="../assets/images/projects/graft/tree_saved.jpg" alt="GRAFT Studio behavior tree with the saved recovery skill before the escalation"></a>
+      <figcaption>The behavior tree after the recovery: the saved skill (yellow outline) runs before the robot asks a person.</figcaption>
+    </figure>
   </div>
   <div class="container tasks">
     <h3 class="tasks-title">The two tasks of the cell, run by the main policy</h3>
@@ -128,5 +144,14 @@
 </footer>
 
 <script src="../js/main.js"></script>
+<script>
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.slot').forEach(s => {
+    const show = s.dataset.k === b.dataset.v; s.hidden = !show;
+    const v = s.querySelector('video'); if (!show) v.pause(); else if (s.dataset.k === 'voice') v.play();
+  });
+}));
+</script>
 </body>
 </html>

@@ -6,8 +6,12 @@
 <title>GRAFT: Generative Recovery And Fallback Trees — Alfredo Wijaya Hardjoprawiro</title>
 <link rel="stylesheet" href="print.css">
 <style>
-  .facts b { font-size: 11pt; }
-  ol.steps li { margin-bottom: 1.8mm; }
+  ol.steps { margin: 0 0 2mm; padding-left: 4.5mm; font-size: 8.6pt; line-height: 1.38; }
+  ol.steps li { margin-bottom: 1.2mm; }
+  .claim { margin-bottom: 2.4mm; }
+  h2 { margin-top: 2.6mm; }
+  .stack { display: grid; gap: 2mm; } .stack figure { margin: 0; }
+  figure { margin: 0; }
 </style>
 </head>
 <body>
@@ -20,57 +24,58 @@
 
   <h1 class="title">GRAFT: Generative Recovery And Fallback Trees</h1>
   <div class="meta">Personal project · 11/2026 – 12/2026 · simulation prototype ·
-    <a href="https://github.com/alfredowh/graft">code</a> · <a href="https://alfredowh.github.io/projects/graft.html">video (49 s, with voice)</a></div>
+    <a href="https://github.com/alfredowh/graft">code</a> · <a href="https://alfredowh.github.io/projects/graft.html">demo video (49 s) and animated loop</a></div>
   <ul class="tags"><li>Behavior trees</li><li>Code as policy</li><li>VLA</li><li>Digital twin</li><li>MuJoCo</li><li>Unitree G1</li></ul>
 
   <p class="claim">
-    Agentic behavior trees for robots that recover when they fail in production. A robot in production meets things
-    its policy never saw. Instead of calling an operator every time, GRAFT lets the robot <b>write a recovery, test it
-    in a digital twin, and keep it</b> in its behavior tree.
+    Agentic behavior trees for robots that recover when they fail in production. Instead of calling an operator every
+    time, GRAFT lets the robot <b>write a recovery, test it in a digital twin, and keep it</b> in its behavior tree.
   </p>
 
-  <div class="cols" style="--cols: 82mm 1fr">
+  <div class="cols" style="--cols: 50mm 1fr">
     <figure class="framed">
-      <img src="../assets/images/projects/graft/poster.jpg" alt="Simulated Unitree G1 humanoid repeatedly putting the bowl on the plate in production">
-      <figcaption><b>Poster of the recovery video.</b> Simulated Unitree G1 humanoid in MuJoCo.</figcaption>
+      <img src="../assets/images/projects/graft/infographic_v2.jpg" alt="The GRAFT loop: behavior tree, unexpected obstacle, monitor, ask a person, LLM agent, digital twin, saved into the tree">
+      <figcaption><b>The loop</b> (animated on the project page).</figcaption>
     </figure>
     <div>
       <h2 style="margin-top:0">How it works</h2>
       <ol class="steps">
         <li><b>Run.</b> The job runs as a behavior tree. The main policy is one node in it: code as policy, or a robot foundation model such as a VLA or a WAM.</li>
         <li><b>Detect.</b> Camera checks after each step and a runtime monitor catch the failure.</li>
-        <li><b>Ask or recover.</b> The robot asks a person: fix it by hand, or recover alone. For autonomous recovery, a code model writes a short recovery program.</li>
+        <li><b>Ask or recover.</b> The robot asks a person: fix it by hand, or recover alone. For autonomous recovery, an LLM agent writes a short recovery program.</li>
         <li><b>Rehearse and keep.</b> The program runs in a digital twin first. Only if it works does the robot run it, and the tree gets a new version.</li>
       </ol>
       <div class="box">
-        <b class="h">Related work</b>
+        <b class="h">Related work and limits</b>
         <a href="https://arxiv.org/abs/2409.13356">BETR-XP-LLM</a> (Styrud et al.) also expands behavior trees with an LLM
         after a failure. GRAFT adds a twin rehearsal before the robot moves, and an operator who decides when the robot may try.
+        Tested with a code policy and SmolVLA, in simulation only.
       </div>
     </div>
   </div>
 
-  <h2>The two tasks of the cell, run by the main policy</h2>
-  <div class="figrow">
+  <h2>GRAFT Studio: process flow, and the two cell tasks</h2>
+  <div class="cols" style="--cols: 1fr 40mm">
     <figure class="framed">
-      <img src="../assets/images/projects/graft/task_bowl.jpg" alt="Workstation 1: the G1 puts the bowl on the plate">
-      <figcaption><b>Workstation 1:</b> bowl to plate.</figcaption>
+      <img src="../assets/images/projects/graft/studio_flow_crop.jpg" alt="GRAFT Studio process flow: plan and run, recover and escalate, autonomous recovery">
+      <figcaption><b>Deployment phase.</b> Plan and run; recover in the tree or ask a person; autonomous recovery: build the twin, write the recovery, rehearse, run, save a new tree version.</figcaption>
     </figure>
-    <figure class="framed">
-      <img src="../assets/images/projects/graft/task_pack.jpg" alt="Workstation 2: the G1 packs an order into the tray">
-      <figcaption><b>Workstation 2:</b> pack an order into the tray.</figcaption>
-    </figure>
+    <div class="stack">
+      <figure class="framed"><img src="../assets/images/projects/graft/task_bowl.jpg" alt="Workstation 1: bowl to plate"><figcaption><b>Task 1:</b> bowl to plate.</figcaption></figure>
+      <figure class="framed"><img src="../assets/images/projects/graft/task_pack.jpg" alt="Workstation 2: pack an order"><figcaption><b>Task 2:</b> pack an order.</figcaption></figure>
+    </div>
   </div>
 
-  <div class="cols">
-    <div class="box">
-      <b class="h">Stack</b>
-      Behavior trees, MuJoCo, simulated Unitree G1 humanoid, digital twin, code as policy, SmolVLA
-    </div>
-    <div class="box">
-      <b class="h">Limits</b>
-      Tested with a code policy and SmolVLA, in simulation only.
-    </div>
+  <h2>One recovery: an unexpected box on the plate</h2>
+  <div class="cols" style="--cols: 52mm 1fr">
+    <figure class="framed">
+      <img src="../assets/images/projects/graft/recovery_plan.jpg" alt="The LLM agent's plan in four steps and recovery_01.py">
+      <figcaption><b>Plan, then code.</b> The LLM agent writes a four-step plan, then a short program against a small robot API.</figcaption>
+    </figure>
+    <figure class="framed">
+      <img src="../assets/images/projects/graft/tree_saved_pdf.jpg" alt="GRAFT Studio behavior tree with the saved recovery skill before the escalation">
+      <figcaption><b>Saved into the tree.</b> The new skill <i>recover · saved</i> (yellow outline) runs before <i>escalate · ask a person</i>: rehearse in the twin, run, check the bowl is on the plate.</figcaption>
+    </figure>
   </div>
 
   <div class="foot"><span>alfredowh.github.io/projects/graft.html</span><span>1 / 1</span></div>
