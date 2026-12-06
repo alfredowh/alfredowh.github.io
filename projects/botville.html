@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Botville: Supervise a Household Humanoid — Alfredo Wijaya Hardjoprawiro</title>
+<meta name="description" content="A browser life sim: design a home, deploy a Unitree G1 humanoid, and supervise it by household jobs. Its skills are programs measured in MuJoCo physics.">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<style>
+  .split { display: grid; grid-template-columns: minmax(300px, 1.15fr) 1fr; gap: 2.2rem; align-items: start; }
+  .split video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; background: #000; }
+  .split .cap { color: var(--text-muted); font-size: 0.82rem; margin: 0.45rem 0 0; }
+  .claim { font-size: 1.12rem; line-height: 1.5; border-left: 3px solid var(--accent); padding: 0.2rem 0 0.2rem 0.9rem; margin: 0 0 1.3rem; }
+  .steps { list-style: none; padding: 0; margin: 0 0 1.3rem; counter-reset: step; display: grid; gap: 0.7rem; }
+  .steps li { position: relative; padding-left: 2.2rem; line-height: 1.45; }
+  .steps li::before {
+    counter-increment: step; content: counter(step); position: absolute; left: 0; top: 0.05rem;
+    width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--accent); color: #fff;
+    text-align: center; font-weight: 700; font-size: 0.8rem; line-height: 1.5rem;
+  }
+  .steps strong { display: block; }
+  .note { color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; margin: 0 0 1rem; }
+  .doc-link { display: flex; flex-wrap: wrap; gap: 1.2rem; }
+  .doc-link a { font-weight: 600; }
+  @media (max-width: 760px) {
+    .split { grid-template-columns: 1fr; gap: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="container">
+    <a class="brand" href="../index.html">Personal Homepage</a>
+    <button class="nav-toggle" aria-label="Toggle navigation">☰</button>
+    <ul>
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../projects.html" class="active">Projects</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="project-header">
+  <div class="container">
+    <h1>Botville: Supervise a Household Humanoid</h1>
+    <p class="tagline">A browser life sim where you run a Unitree G1 by household jobs, not motor control</p>
+    <p class="meta">Personal project · 11/2026 – 12/2026 · playable in the browser</p>
+    <ul class="tag-list">
+      <li class="tag">Unitree G1</li>
+      <li class="tag">MuJoCo</li>
+      <li class="tag">Code as policy</li>
+      <li class="tag">Multi-agent path planning</li>
+      <li class="tag">WebAssembly</li>
+      <li class="tag">three.js</li>
+    </ul>
+  </div>
+</header>
+
+<section>
+  <div class="container split">
+    <div>
+      <video autoplay muted loop playsinline preload="metadata" poster="../assets/images/projects/botville/poster.jpg">
+        <source src="../assets/images/projects/botville/demo.mp4" type="video/mp4">
+      </video>
+      <p class="cap">The main view: two residents, and the G1 clearing the table. Simulation.</p>
+    </div>
+    <div>
+      <p class="claim">
+        Design a home, move in a humanoid, and tell it what to do, not how. Its household skills are
+        <strong>programs measured in physics</strong>, so the game shows what the robot can really
+        do in your home, and why it can't.
+      </p>
+      <ol class="steps">
+        <li><strong>Live</strong>Two residents with needs and a mood cook, eat, ask for drinks and go to
+          work. What they leave behind becomes the robot's jobs.</li>
+        <li><strong>Plan</strong>The G1 picks jobs itself and plans collision-free paths around
+          people. When it can't do a job, it says why, such as a drinks shelf out of its measured reach.</li>
+        <li><strong>Measure</strong>Eleven skills, from a can in the fridge to a cutting board, are
+          short programs run in MuJoCo with perception noise, 20 rollouts per situation.</li>
+        <li><strong>Take over</strong>Jobs run live in the browser in MuJoCo WebAssembly. Take the
+          robot's hand with keyboard, gamepad, webcam or touch.</li>
+      </ol>
+      <p class="note">
+        Simulation only: legs are kinematic, grasps use a weld assist, and the unmeasured skills
+        and the residents' needs are assumed rates.
+      </p>
+      <p class="doc-link">
+        <a href="https://alfredowh.github.io/botville/" target="_blank" rel="noopener">Play in the browser</a>
+        <a href="https://github.com/alfredowh/botville" target="_blank" rel="noopener">Code on GitHub</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>Alfredo Wijaya Hardjoprawiro — M.Sc. Artificial Intelligence, TH Ingolstadt</p>
+    <div class="links">
+      <a href="mailto:alh7017@thi.de">alh7017@thi.de</a>
+      <a href="mailto:alfredowijaya@gmail.com">alfredowijaya@gmail.com</a>
+      <a href="https://github.com/alfredowh" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/alfredowijaya" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://alfredowh.github.io" target="_blank" rel="noopener">alfredowh.github.io</a>
+    </div>
+  </div>
+</footer>
+
+<script src="../js/main.js"></script>
+</body>
+</html>
