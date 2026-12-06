@@ -22,6 +22,11 @@
   .steps strong { display: block; }
   .note { color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; margin: 0 0 1rem; }
   .doc-link a { font-weight: 600; }
+  .tasks { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem; }
+  .tasks figure { margin: 0; }
+  .tasks video { display: block; width: 100%; border-radius: 8px; background: #000; }
+  .tasks figcaption { color: var(--text-muted); font-size: 0.82rem; margin-top: 0.4rem; }
+  .tasks-title { grid-column: 1 / -1; margin: 0; font-size: 1rem; }
   @media (max-width: 760px) {
     .split { grid-template-columns: 1fr; gap: 1.4rem; }
     .split video { max-width: 420px; margin: 0 auto; }
@@ -90,6 +95,21 @@
         <a href="https://github.com/alfredowh/graft" target="_blank" rel="noopener">Code on GitHub</a>
       </p>
     </div>
+  </div>
+  <div class="container tasks">
+    <h3 class="tasks-title">The two tasks of the cell, run by the main policy</h3>
+    <figure>
+      <video autoplay muted loop playsinline preload="metadata" poster="../assets/images/projects/graft/task_bowl.jpg">
+        <source src="../assets/images/projects/graft/task_bowl.mp4" type="video/mp4">
+      </video>
+      <figcaption>Workstation 1: bowl to plate (2× speed).</figcaption>
+    </figure>
+    <figure>
+      <video autoplay muted loop playsinline preload="metadata" poster="../assets/images/projects/graft/task_pack.jpg">
+        <source src="../assets/images/projects/graft/task_pack.mp4" type="video/mp4">
+      </video>
+      <figcaption>Workstation 2: pack an order into the tray (2× speed).</figcaption>
+    </figure>
   </div>
 </section>
 
