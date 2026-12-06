@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="max-pages" content="1">
+<title>Object Detection for Mobile Robots — Alfredo Wijaya Hardjoprawiro</title>
+<link rel="stylesheet" href="print.css">
+<style>
+  .figrow.data { grid-template-columns: 1.66fr 1fr; width: 72%; margin-left: auto; margin-right: auto; }
+  table.res td.b { font-weight: 700; color: var(--accent); }
+  .cols figure { margin: 0; }
+  table.res th.grp { text-align: center; border-bottom: 1px solid var(--line); }
+  table.res td.na { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<section class="sheet">
+  <header class="who">
+    <span class="name">Alfredo Wijaya Hardjoprawiro</span>
+    <span class="contact"><a href="mailto:alfredowijaya@gmail.com">alfredowijaya@gmail.com</a><a href="https://alfredowh.github.io">alfredowh.github.io</a><a href="https://github.com/alfredowh">github.com/alfredowh</a></span>
+  </header>
+
+  <h1 class="title">Object Detection for Mobile Robots</h1>
+  <div class="meta">M.Sc. Artificial Intelligence, TH Ingolstadt · Course project ·
+    <a href="https://github.com/alfredowh/object-detection">code</a></div>
+  <ul class="tags"><li>Object Detection</li><li>Mobile Robotics</li><li>Python</li><li>YOLOv7-Tiny</li><li>KITTI</li></ul>
+
+  <p class="claim">
+    <b>YOLOv7-Tiny</b> trained on KITTI for a mobile robot in traffic scenes, then evaluated on a simulated
+    dataset with varying lighting and weather. Benchmarked against DETR and Vision LSTM (built by other students in the course), it gave the
+    <b>best trade-off between accuracy and efficiency</b>.
+  </p>
+
+  <div class="facts" style="--n:4">
+    <div><b>70.88%</b>mAP@.5 on KITTI (8 classes)</div>
+    <div><b>39.45%</b>mAP@.5 on the simulated custom dataset</div>
+    <div><b>0.012 s</b>inference on GPU (RTX 3050 Laptop)</div>
+    <div><b>6.03 M</b>parameters, 12.07 MB memory</div>
+  </div>
+
+  <div class="figrow data">
+    <figure class="framed">
+      <img src="../assets/images/projects/object-detection/kitti_dataset.png" alt="KITTI dataset example">
+      <figcaption><b>Training data:</b> KITTI, a benchmark for autonomous driving and object detection.</figcaption>
+    </figure>
+    <figure class="framed">
+      <img src="../assets/images/projects/object-detection/custom_dataset.png" alt="Custom dataset examples">
+      <figcaption><b>Evaluation data:</b> simulated mobile-robot scenes (Car, Pedestrian, Truck).</figcaption>
+    </figure>
+  </div>
+
+  <h2>Results <span style="text-transform:none; letter-spacing:0; font-weight:400">· accuracy: mean over 3 training runs</span></h2>
+  <table class="res">
+    <tr><th rowspan="2">Model</th><th class="grp" colspan="3">KITTI (8 classes)</th><th class="grp" colspan="3">Custom dataset (3 classes)</th></tr>
+    <tr><th class="n">mAP@.5</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">mAP@.5</th><th class="n">Precision</th><th class="n">Recall</th></tr>
+    <tr class="hl"><td>YOLOv7-Tiny (mine)</td><td class="n">70.88% ± 0.13</td><td class="n">68.92% ± 0.08</td><td class="n">75.66% ± 0.12</td><td class="n">39.45% ± 0.24</td><td class="n">69.27% ± 0.14</td><td class="n">43.47% ± 0.22</td></tr>
+    <tr><td>Vision LSTM</td><td class="n">39.26% ± 0.13</td><td class="n">55.65% ± 0.12</td><td class="n">49.19% ± 0.12</td><td class="n">7.31% ± 0.03</td><td class="n">29.11% ± 0.04</td><td class="n">15.89% ± 0.05</td></tr>
+    <tr><td>DETR</td><td class="n">21.03% ± 0.24</td><td class="n">25.37% ± 0.25</td><td class="n">30.57% ± 0.30</td><td class="n na" colspan="3" style="text-align:center">not reported</td></tr>
+  </table>
+
+  <table class="res">
+    <tr><th>Model</th><th class="n">GPU (RTX 3050 Laptop)</th><th class="n">CPU (i7-11800H)</th><th class="n">Parameters</th><th class="n">Memory</th></tr>
+    <tr><td class="b">YOLOv7-Tiny (mine)</td><td class="n b">0.012 s</td><td class="n">0.820 s</td><td class="n b">6.03 M</td><td class="n b">12.07 MB</td></tr>
+    <tr><td>Vision LSTM</td><td class="n">0.054 s</td><td class="n">0.830 s</td><td class="n">92.68 M</td><td class="n">370.56 MB</td></tr>
+    <tr><td>DETR</td><td class="n">0.034 s</td><td class="n b">0.158 s</td><td class="n">41.53 M</td><td class="n">166.00 MB</td></tr>
+  </table>
+
+  <div class="cols" style="--cols: 1.22fr 1fr; margin-top: 2mm">
+    <figure class="framed">
+      <img src="../assets/images/projects/object-detection/crossmodel_kitti_ap.png" alt="Average precision per class on KITTI across YOLOv7, Vision LSTM and DETR">
+      <figcaption><b>Average precision per class on KITTI</b>, 3 training runs.</figcaption>
+    </figure>
+    <figure class="framed">
+      <img src="../assets/images/projects/object-detection/yolo_pretrained_finetuned_ap.png" alt="Average precision per class for COCO-pretrained vs KITTI-finetuned YOLOv7-Tiny">
+      <figcaption><b>Effect of fine-tuning:</b> COCO-pretrained vs. KITTI-finetuned YOLOv7-Tiny on the 4 shared classes.</figcaption>
+    </figure>
+  </div>
+
+  <div class="cols" style="margin-top: 2mm">
+    <div class="box">
+      <b class="h">Findings</b>
+      <ul>
+        <li>Roughly 7–15x fewer parameters and up to 4.5x faster on GPU than the other two models.</li>
+        <li>Accuracy dropped considerably on the custom dataset, reflecting the domain gap between KITTI's real driving scenes and the simulated robot environment.</li>
+        <li>Fine-tuning on KITTI more than doubled mAP@.5 on the 4 shared classes (36.49% → 79.31%), with the largest gains on Truck and Tram.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <b class="h">Stack</b>
+      Python, YOLOv7-Tiny, KITTI, evaluation dataset from my Gazebo simulation project
+      <b class="h" style="margin-top:1.6mm">Links</b>
+      <a href="https://github.com/alfredowh/object-detection">github.com/alfredowh/object-detection</a>
+    </div>
+  </div>
+
+  <div class="foot"><span>alfredowh.github.io/projects/object-detection.html</span><span>1 / 1</span></div>
+</section>
+
+</body>
+</html>

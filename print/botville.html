@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="max-pages" content="1">
+<title>Botville: Supervise a Household Humanoid — Alfredo Wijaya Hardjoprawiro</title>
+<link rel="stylesheet" href="print.css">
+</head>
+<body>
+
+<section class="sheet">
+  <header class="who">
+    <span class="name">Alfredo Wijaya Hardjoprawiro</span>
+    <span class="contact"><a href="mailto:alfredowijaya@gmail.com">alfredowijaya@gmail.com</a><a href="https://alfredowh.github.io">alfredowh.github.io</a><a href="https://github.com/alfredowh">github.com/alfredowh</a></span>
+  </header>
+
+  <h1 class="title">Botville: Supervise a Household Humanoid</h1>
+  <div class="meta">Personal project · 11/2026 – 12/2026 · playable in the browser ·
+    <a href="https://alfredowh.github.io/botville/">play</a> · <a href="https://github.com/alfredowh/botville">code</a></div>
+  <ul class="tags"><li>UI/UX design</li><li>Unitree G1</li><li>MuJoCo</li><li>Code as policy</li><li>Multi-agent path planning</li><li>WebAssembly</li><li>three.js</li></ul>
+
+  <p class="claim">
+    The idea comes from life-sim games like The Sims: watching and directing people at home, as in a game,
+    becomes the way to supervise a home robot, with Botville's own original look. Design a home, move in a
+    humanoid, and tell it what to do, not how. Its household skills are <b>programs measured in physics</b>,
+    so the game shows what the robot can really do in your home, and why it can't.
+  </p>
+
+  <figure class="framed">
+    <img src="../assets/images/projects/botville/poster.jpg" alt="Botville's main view: two residents at home and a Unitree G1 clearing the table.">
+    <figcaption><b>The main view:</b> two residents, and the G1 clearing the table. Simulation.</figcaption>
+  </figure>
+
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><b>Live.</b> Two residents with needs and a mood cook, eat, ask for drinks and go to work. What they leave behind becomes the robot's jobs.</li>
+    <li><b>Plan.</b> The G1 picks jobs itself and plans collision-free paths around people. When it can't do a job, it says why, such as a drinks shelf out of its measured reach.</li>
+    <li><b>Measure.</b> Eleven skills, from a can in the fridge to a cutting board, are short programs run in MuJoCo with perception noise, 20 rollouts per situation.</li>
+    <li><b>Take over.</b> Jobs run live in the browser in MuJoCo WebAssembly. Take the robot's hand with keyboard, gamepad, webcam or touch.</li>
+  </ol>
+
+  <div class="cols">
+    <div class="box">
+      <b class="h">Stack</b>
+      TypeScript, three.js, React, MuJoCo (Python and WebAssembly), Unitree G1
+    </div>
+    <div class="box">
+      <b class="h">Limits</b>
+      Simulation only: legs are kinematic, grasps use a weld assist, and the unmeasured skills and the residents' needs are assumed rates.
+    </div>
+  </div>
+
+  <div class="foot"><span>alfredowh.github.io/projects/botville.html</span><span>1 / 1</span></div>
+</section>
+
+</body>
+</html>

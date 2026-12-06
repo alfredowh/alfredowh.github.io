@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="max-pages" content="1">
+<title>hurobo: From Phone Video of a Human Hand to a Robot Policy in Simulation — Alfredo Wijaya Hardjoprawiro</title>
+<link rel="stylesheet" href="print.css">
+<style>
+  .facts b { font-size: 11pt; }
+  .clips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6mm; }
+  .clips img { display: block; width: 100%; border-radius: 1mm; border: 1px solid var(--line); }
+  table.res code { font-size: 7.4pt; }
+</style>
+</head>
+<body>
+
+<section class="sheet">
+  <header class="who">
+    <span class="name">Alfredo Wijaya Hardjoprawiro</span>
+    <span class="contact"><a href="mailto:alfredowijaya@gmail.com">alfredowijaya@gmail.com</a><a href="https://alfredowh.github.io">alfredowh.github.io</a><a href="https://github.com/alfredowh">github.com/alfredowh</a></span>
+  </header>
+
+  <h1 class="title">hurobo: From Phone Video of a Human Hand to a Robot Policy in Simulation</h1>
+  <div class="meta">Personal project · Humanoid challenge · 8 – 16 October 2026 · simulation only, no physical robot</div>
+  <ul class="tags"><li>Vision-Language-Action (VLA)</li><li>SmolVLA</li><li>LIBERO</li><li>Real2Sim</li><li>Gaussian Splatting</li><li>MediaPipe</li></ul>
+
+  <p class="claim">
+    Can human videos improve a small VLA on a new layout and a new object? <b>SmolVLA</b> (450M parameters) learns a
+    bowl-onto-plate task on a Franka Panda in the <b>LIBERO</b> simulator, trained only on data from phone videos of a
+    human hand. The video is a <b>motion-capture device</b>: SmolVLA never sees a real pixel.
+  </p>
+
+  <div class="facts" style="--n:4">
+    <div><b>14/20</b>held-out layouts solved by fine-tuned SmolVLA (70%, 95% CI 48–85%)</div>
+    <div><b>0%</b>for both pretrained SmolVLA LIBERO checkpoints on the same layouts</div>
+    <div><b>26 → 12</b>phone clips recorded, cleaned into usable human demos</div>
+    <div><b>100 of 170</b>generated rollouts kept (59%): 35,498 frames at 20 Hz</div>
+  </div>
+
+
+  <h2>How it works: hand video in, robot demos out</h2>
+  <div class="cols" style="--cols: 1fr 1.15fr">
+  <ol class="steps">
+    <li><b>Record and extract.</b> Tripod phone, ChArUco-calibrated, ArUco markers on table, bowl and plate. MediaPipe gives the hand; the TCP (midpoint of thumb and index tip), the grasp from the pinch and the object poses are all in the table frame.</li>
+    <li><b>Twin.</b> Copy the real layout and camera into LIBERO, with size-matched objects (bowl ×1.23, plate ×1.85 of LIBERO's size).</li>
+    <li><b>Multiply.</b> Split each demo into object-relative segments, retarget to many sim poses, keep only the successes. The video supplies approach, grasp timing, lift, carry path and release; the simulator supplies exact object poses.</li>
+    <li><b>Train and evaluate.</b> Fine-tune SmolVLA on generated data only; <code>lerobot-eval</code> with success rate and 95% confidence intervals against baselines.</li>
+  </ol>
+    <figure class="framed">
+      <img src="../assets/images/projects/hurobo/episode_dashboard.gif" alt="A recorded human demo as a LeRobot episode: markers, hand skeleton, TCP path, pinch aperture">
+      <figcaption><b>A recorded human demo as a LeRobot episode:</b> markers, hand skeleton, projected TCP path (top), pinch
+        aperture, state and action signals (bottom). One real clip, cut to a single grasp cycle.</figcaption>
+    </figure>
+  </div>
+
+  <h2>Results: 20 held-out layouts</h2>
+  <div class="cols" style="--cols: 1fr 56mm">
+    <div>
+      <table class="res">
+        <tr><th>Policy</th><th class="n">Success</th><th class="n">95% CI</th></tr>
+        <tr class="hl"><td>Ours, <code>smolvla_libero</code> init</td><td class="n">70% (14/20)</td><td class="n">48–85%</td></tr>
+        <tr><td>Ours, <code>smolvla_base</code> init</td><td class="n">15% (3/20)</td><td class="n">5–36%</td></tr>
+        <tr><td><code>lerobot/smolvla_libero</code> (pretrained)</td><td class="n">0%</td><td class="n">0–16%</td></tr>
+        <tr><td><code>HuggingFaceVLA/smolvla_libero</code> (pretrained)</td><td class="n">0%</td><td class="n">0–16%</td></tr>
+      </table>
+      <p style="font-size:8pt">Starting from <code>smolvla_libero</code> beats starting from <code>smolvla_base</code>
+        (intervals do not overlap). For the pretrained checkpoints, a new layout alone takes the better one from 6/10 to 0/10.</p>
+    </div>
+    <figure>
+      <div class="clips">
+        <img src="../assets/images/projects/hurobo/generated_clip_0_stacked.gif" alt="Generated episode 1: agent view and wrist view">
+        <img src="../assets/images/projects/hurobo/generated_clip_1_stacked.gif" alt="Generated episode 2: agent view and wrist view">
+        <img src="../assets/images/projects/hurobo/generated_clip_2_stacked.gif" alt="Generated episode 3: agent view and wrist view">
+      </div>
+      <figcaption><b>Three generated robot demos:</b> agent view (top) and wrist camera (bottom).</figcaption>
+    </figure>
+  </div>
+
+  <div class="cols" style="--cols: 1fr 1fr 64mm; gap:3mm; margin-top:1mm">
+    <div class="box">
+      <b class="h">Stack</b>
+      SmolVLA, LeRobot, LIBERO, MediaPipe, ArUco / ChArUco, Gaussian splatting (scene scan for visual fidelity)
+    </div>
+    <div class="box">
+      <b class="h">Limits</b>
+      Simulation only; one seed, N = 20, best checkpoint picked on other layouts, so the intervals are wide.
+      One camera, markers required, fixed top-down grasp, one task; 12 usable clips.
+    </div>
+    <figure class="framed">
+      <img src="../assets/images/projects/hurobo/libero_scanned_bowl_plate.png" alt="Scanned bowl and plate inside the LIBERO scene">
+      <figcaption><b>Photoreal real2sim:</b> the scanned bowl and plate inside LIBERO at measured sizes (bowl 13.8 cm, plate 25.5 cm). Visual fidelity only.</figcaption>
+    </figure>
+  </div>
+
+  <div class="foot"><span>alfredowh.github.io/projects/hurobo.html</span><span>1 / 1</span></div>
+</section>
+
+</body>
+</html>

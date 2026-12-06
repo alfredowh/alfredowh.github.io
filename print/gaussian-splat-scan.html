@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="max-pages" content="1">
+<title>Phone Video to a Metric Photoreal 3D Scene using Gaussian Splatting — Alfredo Wijaya Hardjoprawiro</title>
+<link rel="stylesheet" href="print.css">
+<style>
+  .cols.mid { align-items: center; }
+  .cols figure { margin: 0; }
+</style>
+</head>
+<body>
+
+<section class="sheet">
+  <header class="who">
+    <span class="name">Alfredo Wijaya Hardjoprawiro</span>
+    <span class="contact"><a href="mailto:alfredowijaya@gmail.com">alfredowijaya@gmail.com</a><a href="https://alfredowh.github.io">alfredowh.github.io</a><a href="https://github.com/alfredowh">github.com/alfredowh</a></span>
+  </header>
+
+  <h1 class="title">Phone Video to a Metric Photoreal 3D Scene using Gaussian Splatting</h1>
+  <div class="meta">Personal project · Real2Sim side project of hurobo · October 2026 · work in progress ·
+    <a href="https://github.com/alfredowh/hurobo">code</a></div>
+  <ul class="tags"><li>3D Gaussian Splatting</li><li>gsplat</li><li>COLMAP</li><li>ChArUco</li><li>Real2Sim</li></ul>
+
+  <p class="claim">
+    A phone video of a real table scene, with a bowl and a plate, turned into a <b>metric, photoreal 3D model</b>
+    with 3D Gaussian Splatting. A visual result only: the splats are not used to train or evaluate a policy.
+  </p>
+
+  <div class="facts" style="--n:4">
+    <div><b>29.5 dB</b>held-out PSNR, one clip</div>
+    <div><b>25.6 dB</b>held-out PSNR, two clips combined (not like-for-like)</div>
+    <div><b>0.5–1.1 mm</b>board corner RMS of the metric alignment</div>
+    <div><b>≈ 26 cm</b>measured plate size (ruler 25.5 cm)</div>
+  </div>
+
+  <figure class="framed">
+    <img src="../assets/images/projects/gaussian-splat-scan/scene_photo_vs_splat.png" alt="Phone photo and splat render from four held-out camera poses">
+    <figcaption><b>Photo vs. splat:</b> phone photo (left) and whole-scene splat render (right) from four held-out camera poses not used in training.</figcaption>
+  </figure>
+
+  <div class="cols mid" style="--cols: 1.45fr 1fr">
+    <div>
+      <h2 style="margin-top:0">Pipeline</h2>
+      <ol class="steps">
+        <li><b>Capture.</b> Walk around the scene with a phone. A ChArUco board shown on a tablet gives the metric frame.</li>
+        <li><b>Structure from motion.</b> Keyframes go to pycolmap for camera poses. Default SIFT registered only 39 of 120 frames of a low-texture clip, so the contrast threshold is lowered.</li>
+        <li><b>Splat training.</b> gsplat trains the Gaussians on the registered frames.</li>
+        <li><b>Metric alignment.</b> The board fixes scale and a z-up table frame with the tabletop at z = 0.</li>
+        <li><b>Cut.</b> Crop the whole scene to a box, or cut objects out of it (bowl and plate found as blobs above the tabletop).</li>
+      </ol>
+    </div>
+    <figure class="framed">
+      <img src="../assets/images/projects/gaussian-splat-scan/scene_orbit.gif" alt="Whole-scene Gaussian splat of the real table">
+      <figcaption><b>The whole scene</b> from two phone clips, cut to a box in the table frame.</figcaption>
+    </figure>
+  </div>
+
+  <h2>Scanned objects: bowl and plate</h2>
+  <div class="cols" style="--cols: 1.45fr 1fr">
+    <div>
+      <p>
+        The bowl and plate are cut out of the same scan. Measured against a ruler: plate about
+        26 cm (ruler 25.5 cm), bowl about 16 × 14 cm (ruler 13.8 cm).
+      </p>
+      <p>
+        The glossy white plate is textureless, so the optimiser leaves translucent patches and a warped rim;
+        more iterations did not help. A <b>shape prior</b> fills it: the measured dish (25.5 cm diameter,
+        2.8 cm high) is fitted to the splat, Gaussians off the surface are dropped, and flat Gaussians are
+        added where the surface is open.
+      </p>
+      <div class="box">
+        <b class="h">Limits</b>
+        <ul>
+          <li>One table, one board position, two clips; the table is only partly covered.</li>
+          <li>The tablet thickness and square size are hand measurements.</li>
+          <li>The cut objects carry a skirt of wood grain from the table.</li>
+          <li>The plate fill is opt-in, judged visually, with no quality number.</li>
+        </ul>
+      </div>
+    </div>
+    <figure class="framed">
+      <img src="../assets/images/projects/gaussian-splat-scan/bowl_plate_splats.png" alt="Bowl, plate, and plate with shape-prior fill from four angles">
+      <figcaption><b>Bowl</b> (top), <b>plate as scanned</b> (middle) and <b>plate with the shape-prior fill</b> (bottom). In the last row the rim and profile come from the prior, not the scan.</figcaption>
+    </figure>
+  </div>
+
+  <div class="box">
+    <b>Stack:</b> phone video, ChArUco board on a tablet, COLMAP (pycolmap), gsplat.
+    <b>Code:</b> scan pipeline in the <a href="https://github.com/alfredowh/hurobo">hurobo repository</a>; the splats are shown in LIBERO there.
+  </div>
+
+  <div class="foot"><span>alfredowh.github.io/projects/gaussian-splat-scan.html</span><span>1 / 1</span></div>
+</section>
+
+</body>
+</html>

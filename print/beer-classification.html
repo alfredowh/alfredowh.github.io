@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="max-pages" content="1">
+<title>Beer Brand Classification using Deep Learning — Alfredo Wijaya Hardjoprawiro</title>
+<link rel="stylesheet" href="print.css">
+<style>
+  table.res td.i { color: var(--muted); width: 4mm; }
+</style>
+</head>
+<body>
+
+<section class="sheet">
+  <header class="who">
+    <span class="name">Alfredo Wijaya Hardjoprawiro</span>
+    <span class="contact"><a href="mailto:alfredowijaya@gmail.com">alfredowijaya@gmail.com</a><a href="https://alfredowh.github.io">alfredowh.github.io</a><a href="https://github.com/alfredowh">github.com/alfredowh</a></span>
+  </header>
+
+  <h1 class="title">Beer Brand Classification using Deep Learning</h1>
+  <div class="meta">Deep Learning Challenge, OTH Regensburg · Winter Semester 2022/2023 · team project</div>
+  <ul class="tags"><li>Image Classification</li><li>Deep Learning</li><li>Transfer Learning</li><li>Data Collection</li><li>EfficientNetV2</li></ul>
+
+  <p class="claim">
+    A computer vision system that classifies beer bottle images into <b>49 German brewery categories</b>.
+    Starting from a baseline of approximately 80% accuracy, the best model, based on <b>EfficientNetV2M</b>,
+    reached <b>99.79%</b> on the final test set.
+  </p>
+
+  <div class="facts" style="--n:4">
+    <div><b>49 classes</b>beer brands / breweries</div>
+    <div><b>6,386 images</b>2,537 train · 649 val · 1,274 test · 1,926 final test</div>
+    <div><b>~80%</b>baseline accuracy, the given starting point for the challenge</div>
+    <div><b>99.79%</b>best model accuracy, EfficientNetV2M, final test set</div>
+  </div>
+
+  <div class="cols" style="--cols: 1fr 1fr">
+    <figure class="framed" style="margin:0">
+      <img src="../assets/images/projects/beer-classification/beer.png" alt="Nine beer bottle photos with the predicted brewery and confidence">
+      <figcaption><b>Predictions on bottle photos</b> with varied backgrounds, lighting and perspectives.</figcaption>
+    </figure>
+    <div>
+      <h2 style="margin-top:0">How it works</h2>
+      <ol class="steps">
+        <li><b>Collect data.</b> The dataset was built by photographing beer bottles across varied backgrounds, lighting conditions, perspectives and beer types (e.g. pils, wheat beer) to increase visual variance per class.</li>
+        <li><b>Transfer learning.</b> Feature extraction with a frozen pre-trained base and a new classifier head, then fine-tuning of selected layers with a lower learning rate.</li>
+        <li><b>Augment.</b> Random rotation, translation, zoom and horizontal flip/crop helped compensate for the relatively small dataset.</li>
+        <li><b>Compare.</b> Six model variants: EfficientNetV2 (S and M), InceptionV3, Inception-ResNetV2, ResNet-18, and an Xception + ResNet-50V2 ensemble.</li>
+      </ol>
+      <div class="box">
+        <b class="h">My role</b>
+        I contributed to designing, training and evaluating the six model variants.
+      </div>
+    </div>
+  </div>
+
+  <h2>Results: model comparison</h2>
+  <table class="res">
+    <tr><th></th><th>Base architecture</th><th class="n">Parameters</th><th class="n">Validation</th><th class="n">Test</th><th class="n">Final test</th></tr>
+    <tr><td class="i">1</td><td>EfficientNetV2S</td><td class="n">20.4M</td><td class="n">99.38%</td><td class="n">99.45%</td><td class="n">99.38%</td></tr>
+    <tr class="hl"><td class="i">2</td><td>EfficientNetV2M</td><td class="n">53.2M</td><td class="n">99.54%</td><td class="n">99.76%</td><td class="n">99.79%</td></tr>
+    <tr><td class="i">3</td><td>Inception-ResNetV2</td><td class="n">54.4M</td><td class="n">95.84%</td><td class="n">97.10%</td><td class="n">97.92%</td></tr>
+    <tr><td class="i">4</td><td>Xception + ResNet-50V2 (ensemble)</td><td class="n">44.4M</td><td class="n">91.68%</td><td class="n">91.60%</td><td class="n">not submitted</td></tr>
+    <tr><td class="i">5</td><td>ResNet-18</td><td class="n">11.2M</td><td class="n">99.06%</td><td class="n">98.73%</td><td class="n">97.69%</td></tr>
+    <tr><td class="i">6</td><td>InceptionV3</td><td class="n">21.9M</td><td class="n">96.92%</td><td class="n">96%</td><td class="n">96.11%</td></tr>
+  </table>
+
+  <div class="cols" style="--cols: 1.3fr 1fr">
+    <figure style="margin:0">
+      <img src="../assets/images/projects/beer-classification/efficientnetv2.png" alt="Width, depth, resolution and compound scaling of a CNN">
+      <figcaption><b>Model scaling</b>: width, depth, resolution and compound scaling. Reference: <a href="https://arxiv.org/abs/2104.00298">EfficientNetV2: Smaller Models and Faster Training</a>.</figcaption>
+    </figure>
+    <div class="box" style="margin:0">
+      <b class="h">Why EfficientNetV2</b>
+      EfficientNetV2-based models outperformed Inception-ResNetV2, ResNet-18 and InceptionV3, consistent with EfficientNetV2's accuracy/efficiency trade-off from compound scaling.
+      <b class="h" style="margin-top:1.4mm">Limits</b>
+      Relatively small, self-collected dataset; the ensemble was not submitted to the final test.
+    </div>
+  </div>
+
+  <div class="foot"><span>alfredowh.github.io/projects/beer-classification.html</span><span>1 / 1</span></div>
+</section>
+
+</body>
+</html>

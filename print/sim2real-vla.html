@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="max-pages" content="2">
+<title>Sim-to-Real VLA: a Two-Stage Recipe — Alfredo Wijaya Hardjoprawiro</title>
+<link rel="stylesheet" href="print.css">
+</head>
+<body>
+
+<section class="sheet">
+  <header class="who">
+    <span class="name">Alfredo Wijaya Hardjoprawiro</span>
+    <span class="contact"><a href="mailto:alfredowijaya@gmail.com">alfredowijaya@gmail.com</a><a href="https://alfredowh.github.io">alfredowh.github.io</a><a href="https://github.com/alfredowh">github.com/alfredowh</a></span>
+  </header>
+
+  <h1 class="title">From Simulation to a Reliable Robot Skill: a Two-Stage Recipe for VLA Policies</h1>
+  <div class="meta">M.Sc. thesis project in industrial robotics · since 02/2026 · ongoing</div>
+  <ul class="tags"><li>Vision-Language-Action (VLA)</li><li>NVIDIA GR00T</li><li>Isaac Sim</li><li>Sim-to-Real</li><li>DAgger</li><li>Residual RL</li></ul>
+
+  <p class="claim">
+    A recipe to take a vision-language-action (VLA) policy from synthetic data to a reliable industrial skill.
+    <b>Stage 1</b> trains a base policy once, from simulation only. <b>Stage 2</b> deploys it and improves it
+    in a loop until it is good enough to release.
+  </p>
+
+  <figure>
+    <img src="../assets/images/projects/sim2real-vla/overview_two_stage.svg" alt="Stage 1 trains a base policy; Stage 2 deploys, evaluates, collects corrections and updates it in a loop.">
+    <figcaption><b>The two stages.</b> Stage 2 repeats with the newest policy until the success rate is high enough.</figcaption>
+  </figure>
+
+  <h2>Stage 1: a base policy from simulation</h2>
+  <p>
+    The base policy learns from scripted demonstrations only. The scripted motions are <b>randomized</b>, so the
+    policy sees many valid ways to reach a part, and two <b>guidance heads</b> are trained next to the actions:
+    one predicts where the gripper must be at the end of the current subtask, the other which subtask the robot is in.
+  </p>
+  <figure>
+    <img src="../assets/images/projects/sim2real-vla/stage1_base_policy.svg" alt="Policy inputs and outputs; trajectory randomization, target-pose head and subtask head.">
+    <figcaption><b>Top:</b> inputs and outputs of the policy. <b>Bottom:</b> (a) randomized training motions, (b) the target-pose head, (c) the subtask head.</figcaption>
+  </figure>
+
+  <div class="foot"><span>alfredowh.github.io/projects/sim2real-vla.html</span><span>1 / 2</span></div>
+</section>
+
+<section class="sheet">
+  <h2 style="margin-top:0">Stage 2: learning from real failures</h2>
+  <p>
+    Every real run is recorded. When the policy fails, the failure becomes training signal in one of three ways:
+    an operator corrects the robot with <b>VR teleoperation</b> (DAgger, real); the real run is <b>replayed in
+    simulation</b> and a scripted planner writes the correction (DAgger, sim); or a small <b>residual policy</b>
+    learns a correction on top of the frozen base policy from reward (residual RL). DAgger retrains on the
+    synthetic demonstrations plus successful runs and corrections.
+  </p>
+  <figure>
+    <img src="../assets/images/projects/sim2real-vla/stage2_improvement_loop.svg" alt="A recorded real failure is used for DAgger with teleoperation, DAgger with simulated corrections, or residual RL.">
+    <figcaption><b>One round of the loop.</b> A and B add correction data and retrain; C adds a learned residual. Each round starts again from the updated policy.</figcaption>
+  </figure>
+
+  <div class="cols">
+    <div class="box">
+      <b class="h">What I built</b>
+      <ul>
+        <li>Synthetic data generation in Isaac Sim with a scripted planner and trajectory randomization</li>
+        <li>GR00T fine-tuning with the target-pose and subtask guidance heads</li>
+        <li>The real-robot stack: teleoperation, policy inference, replay and recording</li>
+        <li>The Stage 2 variants: real and simulated DAgger corrections, residual RL</li>
+      </ul>
+    </div>
+    <div class="box">
+      <b class="h">Stack</b>
+      NVIDIA GR00T, Isaac Sim, PyTorch, VR teleoperation, DAgger, residual reinforcement learning
+      <b class="h" style="margin-top:1.6mm">Note</b>
+      The thesis is under NDA, so this sheet shows the method only, without results or images of the real setup.
+    </div>
+  </div>
+
+  <div class="foot"><span>alfredowh.github.io/projects/sim2real-vla.html</span><span>2 / 2</span></div>
+</section>
+
+</body>
+</html>

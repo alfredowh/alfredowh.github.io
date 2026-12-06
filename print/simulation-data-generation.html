@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="max-pages" content="1">
+<title>Generation of Simulation Datasets for Object Detection Evaluation — Alfredo Wijaya Hardjoprawiro</title>
+<link rel="stylesheet" href="print.css">
+<style>
+  .cond { display: grid; grid-template-columns: 11mm repeat(4, 1fr); gap: 1.2mm; margin-bottom: 0.9mm; align-items: center; }
+  .cond .h { font-size: 7.4pt; color: var(--muted); font-weight: 600; text-align: center; }
+  .cond .r { font-size: 7.4pt; color: var(--muted); font-weight: 600; }
+  .cond img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 1mm; }
+  .cols figure { margin: 0; }
+</style>
+</head>
+<body>
+
+<section class="sheet">
+  <header class="who">
+    <span class="name">Alfredo Wijaya Hardjoprawiro</span>
+    <span class="contact"><a href="mailto:alfredowijaya@gmail.com">alfredowijaya@gmail.com</a><a href="https://alfredowh.github.io">alfredowh.github.io</a><a href="https://github.com/alfredowh">github.com/alfredowh</a></span>
+  </header>
+
+  <h1 class="title">Generation of Simulation Datasets for Object Detection Evaluation</h1>
+  <div class="meta">M.Sc. Artificial Intelligence, TH Ingolstadt · Course project ·
+    <a href="https://github.com/alfredowh/ros2-object-detection">code</a></div>
+  <ul class="tags"><li>ROS2</li><li>Gazebo</li><li>Simulation</li><li>Data Annotation</li><li>OpenCV</li><li>Roboflow</li><li>Grounding DINO</li></ul>
+
+  <p class="claim">
+    An object detection dataset built in simulation with <b>ROS 2</b> and <b>Gazebo</b>: a simple traffic
+    environment under diverse lighting and weather, annotated semi-automatically, and used to test how
+    robust object detection models are when conditions change.
+  </p>
+
+  <div class="facts" style="--n:4">
+    <div><b>3,000+</b>annotated objects</div>
+    <div><b>3 classes</b>Car, Pedestrian, Truck</div>
+    <div><b>4 times of day</b>daylight, cloudy, sunset, night (Gazebo)</div>
+    <div><b>3 weathers</b>clear, rain, fog (OpenCV)</div>
+  </div>
+
+  <figure>
+    <div class="cond">
+      <span></span><span class="h">Daylight</span><span class="h">Cloudy</span><span class="h">Sunset</span><span class="h">Night</span>
+    </div>
+    <div class="cond">
+      <span class="r">Clear</span>
+      <img src="../assets/images/projects/simulation-data-generation/gif/gray_clear_clear.gif" alt="Gray floor, daylight, clear weather">
+      <img src="../assets/images/projects/simulation-data-generation/gif/gray_cloudy_clear.gif" alt="Gray floor, cloudy lighting, clear weather">
+      <img src="../assets/images/projects/simulation-data-generation/gif/gray_sunset.gif" alt="Gray floor, sunset lighting, clear weather">
+      <img src="../assets/images/projects/simulation-data-generation/gif/gray_night_clear.gif" alt="Gray floor, night lighting, clear weather">
+    </div>
+    <div class="cond">
+      <span class="r">Rain</span>
+      <img src="../assets/images/projects/simulation-data-generation/gif/gray_clear_rain.gif" alt="Gray floor, daylight, rainy weather">
+      <img src="../assets/images/projects/simulation-data-generation/gif/gray_cloudy_rain.gif" alt="Gray floor, cloudy lighting, rainy weather">
+      <img src="../assets/images/projects/simulation-data-generation/gif/gray_sunset_rain.gif" alt="Gray floor, sunset lighting, rainy weather">
+      <img src="../assets/images/projects/simulation-data-generation/gif/gray_night_rain.gif" alt="Gray floor, night lighting, rainy weather">
+    </div>
+    <div class="cond">
+      <span class="r">Fog</span>
+      <img src="../assets/images/projects/simulation-data-generation/gif/gray_clear_fog.gif" alt="Gray floor, daylight, foggy weather">
+      <img src="../assets/images/projects/simulation-data-generation/gif/gray_cloudy_fog.gif" alt="Gray floor, cloudy lighting, foggy weather">
+      <img src="../assets/images/projects/simulation-data-generation/gif/gray_sunset_fog.gif" alt="Gray floor, sunset lighting, foggy weather">
+      <img src="../assets/images/projects/simulation-data-generation/gif/gray_night_fog.gif" alt="Gray floor, night lighting, foggy weather">
+    </div>
+    <figcaption><b>Simulated conditions</b> on the gray floor: time of day in Gazebo (columns) × weather effect (rows). The dataset also has an asphalt floor in daylight and cloudy light.</figcaption>
+  </figure>
+
+  <div class="cols" style="--cols: 1fr 1fr">
+    <div>
+      <h2 style="margin-top:0">How it works</h2>
+      <ol class="steps">
+        <li><b>Simulate.</b> A simple traffic scene in Gazebo, rendered at different times of day.</li>
+        <li><b>Add weather.</b> Rain and fog are generated with OpenCV image processing.</li>
+        <li><b>Collect.</b> ROS 2 manages the simulation workflow and data collection.</li>
+        <li><b>Annotate.</b> Semi-automated in Roboflow: automatic labels from Grounding DINO, manual correction, export in various label formats.</li>
+        <li><b>Evaluate.</b> The dataset tests object detection models under varying lighting and weather (see the Object Detection for Mobile Robots project).</li>
+      </ol>
+    </div>
+    <figure class="framed">
+      <img src="../assets/images/projects/simulation-data-generation/gazebo_bbox.png" alt="Annotated dataset sample images">
+      <figcaption><b>Dataset samples</b> with Car, Pedestrian and Truck boxes.</figcaption>
+    </figure>
+  </div>
+
+  <figure class="framed" style="margin-top:2mm">
+    <img src="../assets/images/projects/simulation-data-generation/ros2_node.png" alt="ROS computation graph">
+    <figcaption><b>ROS computation graph</b> of the data collection.</figcaption>
+  </figure>
+
+  <div class="cols">
+    <div class="box">
+      <b class="h">Stack</b>
+      ROS 2, Gazebo, OpenCV, Roboflow, Grounding DINO
+    </div>
+    <div class="box">
+      <b class="h">Links</b>
+      Code: <a href="https://github.com/alfredowh/ros2-object-detection">github.com/alfredowh/ros2-object-detection</a>
+    </div>
+  </div>
+
+  <div class="foot"><span>alfredowh.github.io/projects/simulation-data-generation.html</span><span>1 / 1</span></div>
+</section>
+
+</body>
+</html>

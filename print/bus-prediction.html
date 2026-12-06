@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="max-pages" content="1">
+<title>Bus Travel &amp; Arrival Time Prediction (ConvLSTM) — Alfredo Wijaya Hardjoprawiro</title>
+<link rel="stylesheet" href="print.css">
+<style>
+  table.res td.sub, table.res th.sub { color: var(--muted); font-weight: 400; }
+  table.res th.grp { text-align: center; color: var(--ink); border-bottom: 1px solid var(--line); }
+  table.res .sep { border-left: 1px solid var(--line); }
+  .cap { font-size: 7.4pt; color: var(--muted); margin: -0.6mm 0 2mm; line-height: 1.3; }
+  .cap b { color: var(--ink); }
+  h3 { font-size: 8.4pt; margin: 0 0 1.2mm; }
+</style>
+</head>
+<body>
+
+<section class="sheet">
+  <header class="who">
+    <span class="name">Alfredo Wijaya Hardjoprawiro</span>
+    <span class="contact"><a href="mailto:alfredowijaya@gmail.com">alfredowijaya@gmail.com</a><a href="https://alfredowh.github.io">alfredowh.github.io</a><a href="https://github.com/alfredowh">github.com/alfredowh</a></span>
+  </header>
+
+  <h1 class="title">Bus Travel &amp; Arrival Time Prediction (ConvLSTM)</h1>
+  <div class="meta">M.Sc. Artificial Intelligence, TH Ingolstadt · Semester project (team) · Digitaler Zwilling des Ingolstädter ÖPNV</div>
+  <ul class="tags"><li>ConvLSTM</li><li>Time Series Forecasting</li><li>Digital Twin</li><li>Ray Tune</li><li>MLflow</li><li>PyTorch</li></ul>
+
+  <p class="claim">
+    A digital twin of Ingolstadt's public transport forecasts passenger information from a SUMO-simulated bus network.
+    In the forecasting sub-team, my team owned the <b>ConvLSTM</b> model: it captures how passenger demand
+    propagates <b>spatially</b> across connected stops and bus lines, not just over time.
+  </p>
+
+  <div class="facts" style="--n:4">
+    <div><b>3 bus lines</b>Line 10, Line 70 and Line S2 in the cross-model test</div>
+    <div><b>8.64 vs. 33.16</b>MAE on Line S2, ConvLSTM vs. the DBN model (RFNN: 71.20)</div>
+    <div><b>2 datasets</b>SUMO-simulated Ingolstadt network and the real-world Qbuzz dataset</div>
+    <div><b>3 rollout strategies</b>auto-regressive, teacher forcing, scheduled sampling</div>
+  </div>
+
+  <div class="cols" style="--cols: 1fr 1.08fr">
+    <div>
+      <h2 style="margin-top:0">How it works</h2>
+      <ol class="steps">
+        <li><b>Convolutional gates.</b> ConvLSTM replaces the fully-connected LSTM gates with convolutional ones, so spatial correlation between neighboring stops and routes is modeled with the temporal dynamics.</li>
+        <li><b>Encoder–decoder.</b> The encoder folds a sequence of link-level inputs into a context vector; the decoder unrolls it into the multi-step forecast.</li>
+        <li><b>Rollout.</b> Auto-regressive decoding, teacher forcing and scheduled sampling; single- vs. dual-layer stacks.</li>
+        <li><b>Training.</b> Chronological split, not shuffled. Ray Tune for hyperparameters, every run tracked in MLflow.</li>
+      </ol>
+    </div>
+    <figure class="framed" style="margin-top:1mm">
+      <img src="../assets/images/projects/bus-prediction/convlstm.png" alt="ConvLSTM encoder-decoder architecture over bus route links">
+      <figcaption><b>Encoder–decoder ConvLSTM</b> over the links of a bus route, adapted from Petersen et al.</figcaption>
+    </figure>
+  </div>
+
+  <h2>Results</h2>
+  <div class="cols" style="--cols: 1fr 1.15fr">
+    <div>
+      <h3>Cross-model test: other teams' models, test set</h3>
+      <table class="res">
+        <tr><th></th><th class="grp" colspan="2">Line 10</th><th class="grp sep" colspan="2">Line 70</th><th class="grp sep" colspan="2">Line S2</th></tr>
+        <tr><th>Model</th><th class="n">MAE</th><th class="n">RMSE</th><th class="n sep">MAE</th><th class="n">RMSE</th><th class="n sep">MAE</th><th class="n">RMSE</th></tr>
+        <tr><td>DBN</td><td class="n">13.08</td><td class="n">27.59</td><td class="n sep">12.88</td><td class="n">22.95</td><td class="n sep">33.16</td><td class="n">68.13</td></tr>
+        <tr><td>RFNN</td><td class="n">25.65</td><td class="n">61.12</td><td class="n sep">21.81</td><td class="n">43.89</td><td class="n sep">71.20</td><td class="n">184.20</td></tr>
+        <tr class="hl"><td>ConvLSTM</td><td class="n">6.83</td><td class="n">18.53</td><td class="n sep">8.81</td><td class="n">16.65</td><td class="n sep">8.64</td><td class="n">21.47</td></tr>
+      </table>
+      <p class="cap">Lines with different service frequencies and route characteristics. Lower is better.</p>
+    </div>
+    <div>
+      <h3>ConvLSTM vs. baselines</h3>
+      <table class="res">
+        <tr><th></th><th class="grp" colspan="2">Qbuzz (real)</th><th class="grp sep" colspan="2">SUMO (simulated)</th></tr>
+        <tr><th>Model</th><th class="n">MAE</th><th class="n">RMSE</th><th class="n sep">MAE</th><th class="n">RMSE</th></tr>
+        <tr><td>Historical average</td><td class="n">16.42</td><td class="n">30.53</td><td class="n sep"><b>6.53</b></td><td class="n">12.99</td></tr>
+        <tr><td>Feed-forward</td><td class="n">16.62</td><td class="n">23.25</td><td class="n sep"><b>6.53</b></td><td class="n">12.66</td></tr>
+        <tr><td>LSTM</td><td class="n"><b>16.10</b></td><td class="n">19.78</td><td class="n sep">6.56</td><td class="n">12.91</td></tr>
+        <tr><td>ConvLSTM, single-layer</td><td class="n">17.25</td><td class="n">20.95</td><td class="n sep">6.68</td><td class="n">12.95</td></tr>
+        <tr><td>ConvLSTM, dual-layer</td><td class="n"><b>16.10</b></td><td class="n">19.76</td><td class="n sep">6.75</td><td class="n">12.85</td></tr>
+        <tr><td>ConvLSTM, auto-regressive</td><td class="n">16.13</td><td class="n"><b>19.73</b></td><td class="n sep">6.74</td><td class="n"><b>12.65</b></td></tr>
+      </table>
+      <p class="cap">Mean values; the project page also lists ± std, MAPE and the best epoch. Best per column in bold.</p>
+    </div>
+  </div>
+
+  <div class="cols" style="--cols: 1.85fr 1fr; gap: 4mm">
+    <figure class="framed" style="margin:0">
+      <img src="../assets/images/projects/bus-prediction/inference-speed.png" alt="Inference time of ConvLSTM variants, LSTM and feed-forward on four hardware configurations">
+      <figcaption><b>Inference speed</b> for 91 links (8 input, 3 output steps) at batch sizes 1, 10 and 100 on four CPU/GPU setups. Log scale.</figcaption>
+    </figure>
+    <div>
+      <div class="box" style="margin:0">
+        <b class="h">Limits</b>
+        <ul>
+          <li>Comparatively small, simulation-generated dataset.</li>
+          <li>On Qbuzz and SUMO, ConvLSTM is on par with the LSTM and feed-forward baselines; its clear lead is in the cross-model test.</li>
+          <li>ConvLSTM is slower at inference than LSTM and feed-forward.</li>
+        </ul>
+        <b class="h" style="margin-top:1.2mm">Stack</b>
+        PyTorch, Ray Tune, MLflow, SUMO
+      </div>
+
+    </div>
+  </div>
+
+  <div class="foot"><span>alfredowh.github.io/projects/bus-prediction.html</span><span>1 / 1</span></div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="max-pages" content="2">
+<title>ANTS: Adversarial Agentic Task Synthesis — Alfredo Wijaya Hardjoprawiro</title>
+<link rel="stylesheet" href="print.css">
+<style>
+  .facts b { font-size: 11pt; }
+  table.res td { vertical-align: top; }
+  table.res td:first-child { width: 33%; }
+  table.res td:last-child { width: 20%; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<section class="sheet">
+  <header class="who">
+    <span class="name">Alfredo Wijaya Hardjoprawiro</span>
+    <span class="contact"><a href="mailto:alfredowijaya@gmail.com">alfredowijaya@gmail.com</a><a href="https://alfredowh.github.io">alfredowh.github.io</a><a href="https://github.com/alfredowh">github.com/alfredowh</a></span>
+  </header>
+
+  <h1 class="title">ANTS: Adversarial Agentic Task Synthesis</h1>
+  <div class="meta">Team project with Daniel Totolici · submitted to the Meta Global AI Hackathon ·
+    <a href="https://github.com/alfredowh/ANTS">code</a> · <a href="https://dev.meta.ai/events/global-hackathon">hackathon page</a></div>
+  <ul class="tags"><li>Code as policy</li><li>Muse Wonder</li><li>Muse Spark</li><li>SAM 3/3.1</li><li>LIBERO-Pro</li></ul>
+
+  <p class="claim">
+    Show a robot a task <b>once on video</b>. A frozen model writes the robot program. A second system
+    attacks it until the edge cases are covered. <b>Nothing is trained.</b> The skill improves through context only.
+  </p>
+
+  <div class="facts" style="--n:4">
+    <div><b>47/50</b>held-out perturbed cases passed by v0, the first generated program</div>
+    <div><b>7/10 vs 0/10</b>demo vs text-only program on other object sizes</div>
+    <div><b>3 of 3</b>bad rewrites rejected by the regression gate</div>
+    <div><b>about $12</b>of model tokens for the whole study</div>
+  </div>
+
+  <figure>
+    <img src="../assets/images/projects/ants/architecture.svg" alt="ANTS architecture: System 1 synthesizer, System 2 adversary, regression gate">
+    <figcaption><b>Two systems, one goal: a policy that does not break.</b> Solid boxes are built, dashed boxes are planned.</figcaption>
+  </figure>
+
+  <h2>How it works</h2>
+  <div class="cols" style="--cols: 1fr 62mm">
+  <ol class="steps">
+    <li><b>Show once.</b> A text prompt cannot say <i>where</i> to grasp, <i>how high</i> to carry or <i>where</i> to release. A human video can: the hand and objects are tracked in one demo and turned into numbers relative to object size.</li>
+    <li><b>Write and repair (System 1).</b> Muse Wonder turns the prompt (human video, teleop or text) into a <b>program as policy</b>, checks it in simulation and repairs it. SAM 3/3.1 gives the robot its perception.</li>
+    <li><b>Attack (System 2).</b> Muse Spark plans and diagnoses the attacks: the adversary picks the weakest category, proposes perturbations within a bounded severity (pose, size, physics, actuation, camera, lighting), runs them and diagnoses each failure into a rule.</li>
+    <li><b>Gate.</b> Every rule goes back into System 1's context. A rewrite is accepted only if it is no worse on all cases seen so far and better on one. When the loop stalls it asks a human, and the answer becomes a rule.</li>
+  </ol>
+    <figure class="framed">
+      <img src="../assets/images/projects/ants/demo_overlay.gif" alt="Human demo with hand skeleton, markers and gripper opening drawn over the video">
+      <figcaption><b>One human demo,</b> with what the tracker reads.</figcaption>
+    </figure>
+  </div>
+
+  <div class="foot"><span>alfredowh.github.io/projects/ants.html</span><span>1 / 2</span></div>
+</section>
+
+<section class="sheet">
+  <h2 style="margin-top:0">A human video as the prompt</h2>
+  <div class="cols" style="--cols: 1.15fr 1fr">
+    <figure class="framed">
+      <img src="../assets/images/projects/ants/fig1_success_rates.svg" alt="Held-out pass rates, demo versus text only, on the scaled and stock scene">
+      <figcaption><b>Held-out pass rate</b> with 95% intervals. Programs were repaired on the scaled objects only.</figcaption>
+    </figure>
+    <div>
+      <p>Both arms were repaired on the scaled objects. There, text only catches up (8/10 vs 7/10), but on the
+        debug seed the demo programs solved it in 2 tries while one text-only program never did.</p>
+      <p>On other object sizes the text-only program fails (<b>0/10</b>), while the demo program holds (<b>7/10</b>):
+        the video gives relative numbers that transfer across sizes. This is still an early hint, with one task,
+        one clip and five seeds.</p>
+      <figure class="framed" style="margin-top:2mm">
+        <img src="../assets/images/projects/ants/fig4_repair_journey.svg" alt="Tries each program needed on the debug seed">
+        <figcaption><b>Tries needed</b> on the debug seed (scaled objects).</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <h2>What the adversary found</h2>
+  <figure class="framed" style="width:84%;margin-left:auto;margin-right:auto">
+    <img src="../assets/images/projects/ants/size_failure.png" alt="Nominal run versus a plate scaled 1.7 times: carry, release and end">
+    <figcaption><b>Nominal (top) versus plate ×1.7 (bottom),</b> same seed. With a larger plate, SAM 3 measured the plate
+      11 cm tall instead of 2 cm, and the program released the bowl about 9 cm too high. Muse Spark traced it to one line,
+      <code>plate_top_z = max(...)</code>, Muse Wonder rewrote it and the gate accepted the fix.</figcaption>
+  </figure>
+
+  <table class="res">
+    <tr><th>Question</th><th>Result</th><th>From</th></tr>
+    <tr class="hl"><td>One demo gives a working program?</td><td>v0 passes 47/50 held-out perturbed cases</td><td>759 LIBERO rollouts</td></tr>
+    <tr><td>Adversary finds a real weak spot?</td><td>0 failures in 599 rollouts with correct perception, 11 in 26 with a mis-read plate</td><td>one blind spot</td></tr>
+    <tr><td>Gate blocks bad fixes?</td><td>3 of 3 bad rewrites rejected</td><td>logged runs</td></tr>
+    <tr><td>Fix generalises?</td><td><b>Not yet.</b> Held-out size cases: v0 49/50, v1 47/50</td><td>gate saw only 4 cases</td></tr>
+    <tr><td>Adaptive beats uniform testing?</td><td><b>Not answered.</b> 2/200 vs 1/200 failures</td><td>v0 fails too rarely</td></tr>
+  </table>
+  <p style="font-size:7.6pt;color:var(--muted)">Held-out cases use scene seeds the system never tuned on.</p>
+
+  <div class="cols">
+    <div class="box">
+      <b class="h">My role</b>
+      I worked on the synthesizer (System 1) and the demo-to-program idea; the adversary (System 2) is Daniel's part.
+      The demonstrations come from <a href="https://alfredowh.github.io/projects/hurobo.html">hurobo</a>, which turns phone videos of a human hand into robot demos.
+      <b class="h" style="margin-top:1.6mm">Stack</b>
+      Muse Wonder, Muse Spark, SAM 3/3.1, LIBERO-Pro simulator, code as policy
+    </div>
+    <div class="box">
+      <b class="h">Limits</b>
+      <ul>
+        <li>One task, one clip, five seeds: the demo vs text result is an early hint, not a comprehensive evaluation.</li>
+        <li>The sim-to-real gap is assumed to be zero, what works in simulation is assumed to work in reality.</li>
+        <li>ANTS covers policy development only, not deployment.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="foot"><span>alfredowh.github.io/projects/ants.html</span><span>2 / 2</span></div>
+</section>
+
+</body>
+</html>
