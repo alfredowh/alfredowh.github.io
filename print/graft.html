@@ -43,7 +43,7 @@
         <li><b>Run.</b> The job runs as a behavior tree. The main policy is one node in it: code as policy, or a robot foundation model such as a VLA or a WAM.</li>
         <li><b>Detect.</b> Camera checks after each step and a runtime monitor catch the failure.</li>
         <li><b>Ask or recover.</b> The robot asks a person: fix it by hand, or recover alone. For autonomous recovery, an LLM agent writes a short recovery program.</li>
-        <li><b>Rehearse and keep.</b> The program runs in a digital twin first. Only if it works does the robot run it, and the tree gets a new version.</li>
+        <li><b>Rehearse and keep.</b> The program runs first in a digital twin, rebuilt from the robot's camera. Only if it works does the robot run it, and the tree gets a new version.</li>
       </ol>
       <div class="box">
         <b class="h">Related work and limits</b>

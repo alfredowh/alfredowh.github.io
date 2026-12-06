@@ -70,7 +70,7 @@
 <section>
   <div class="container split">
     <div>
-      <div class="tabs"><button class="on" data-v="loop">Loop · 23 s</button><button data-v="voice">▶ Demo video · 49 s</button></div>
+      <div class="tabs"><button class="on" data-v="loop">Loop · 28 s</button><button data-v="voice">▶ Demo video · 49 s</button></div>
       <div class="slot" data-k="loop"><video class="loop" autoplay muted loop playsinline preload="metadata"><source src="../assets/images/projects/graft/infographic_v2.mp4" type="video/mp4"></video></div>
       <div class="slot" data-k="voice" hidden><video controls playsinline preload="metadata" poster="../assets/images/projects/graft/poster.jpg"><source src="../assets/images/projects/graft/recovery.mp4" type="video/mp4"></video></div>
       <p class="cap">The loop is silent; the demo video has voice. Simulated Unitree G1 humanoid in MuJoCo.</p>
@@ -87,7 +87,7 @@
         <li><strong>Detect</strong>Camera checks after each step and a runtime monitor catch the failure.</li>
         <li><strong>Ask or recover</strong>The robot asks a person: fix it by hand, or recover alone.
           For autonomous recovery, an LLM agent writes a short recovery program.</li>
-        <li><strong>Rehearse and keep</strong>The program runs in a digital twin first. Only if it works
+        <li><strong>Rehearse and keep</strong>The program runs first in a digital twin, rebuilt from the robot's camera. Only if it works
           does the robot run it, and the tree gets a new version.</li>
       </ol>
       <p class="note">
