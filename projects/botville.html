@@ -10,6 +10,8 @@
 <style>
   .split { display: grid; grid-template-columns: minmax(300px, 1.15fr) 1fr; gap: 2.2rem; align-items: start; }
   .split video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; background: #000; }
+  .split img.wide { display: block; width: 100%; border-radius: 10px; border: 1px solid rgba(0, 0, 0, 0.08); }
+  .split h2 { margin-top: 0; }
   .split .cap { color: var(--text-muted); font-size: 0.82rem; margin: 0.45rem 0 0; }
   .claim { font-size: 1.12rem; line-height: 1.5; border-left: 3px solid var(--accent); padding: 0.2rem 0 0.2rem 0.9rem; margin: 0 0 1.3rem; }
   .steps { list-style: none; padding: 0; margin: 0 0 1.3rem; counter-reset: step; display: grid; gap: 0.7rem; }
@@ -79,8 +81,8 @@
           asked for from the sofa, a full bin. The robot, Simi, picks up these jobs on its own.</li>
         <li><strong>It says why it can't</strong>A shelf too high or a bag too heavy is a measured
           limit. Change the furniture and see which chores it gains.</li>
-        <li><strong>Take over</strong>Watch a job through its eyes and take its hand, or drive it
-          around the home yourself with keys, a gamepad or touch.</li>
+        <li><strong>Take over</strong>Watch a job through its eyes and take its hand with keys, a
+          gamepad, touch or your own hand on the webcam. More below.</li>
       </ol>
       <p class="note">
         Simulation only: a Unitree G1 in MuJoCo, 20 rollouts per measured situation. The residents'
@@ -90,6 +92,41 @@
         <a href="https://alfredowh.github.io/botville/" target="_blank" rel="noopener">Play in the browser</a>
         <a href="https://github.com/alfredowh/botville" target="_blank" rel="noopener">Code on GitHub</a>
         <a href="../pdf/botville.pdf">Page as PDF</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container split">
+    <div>
+      <img class="wide" src="../assets/images/projects/botville/teleop.gif" alt="Teleoperating the G1 in live physics: the hand goes to the bowl rim, closes the pinch and lifts; the success monitor compares you with the measured program" loading="lazy">
+      <p class="cap">Taking over in live physics: drive the hand to the bowl rim, close the pinch, lift. The success monitor shows your result next to the measured program's.</p>
+    </div>
+    <div>
+      <h2>Take over: teleoperate the robot</h2>
+      <p>
+        Watch Simi do a chore up close, with the Side or Eyes camera, and that attempt runs in live
+        <strong>MuJoCo physics in your browser</strong>: its code-as-policy program drives the hand, line by
+        line. Press <strong>T</strong> to take over the right hand and T again to give it back. The program
+        carries on from where the hand is.
+      </p>
+      <ol class="steps">
+        <li><strong>Keyboard or gamepad</strong>Move the hand, close and open the grip.</li>
+        <li><strong>Touch</strong>Drag the hand, with Open, Grip and Close buttons. Watering the plants is
+          two-handed: a second finger drives the left hand.</li>
+        <li><strong>Webcam hand tracking</strong>Your own hand steers the robot's hand (MediaPipe). It runs
+          locally, and camera frames never leave the browser.</li>
+      </ol>
+      <p>
+        A success monitor judges each attempt with the same end-state rule as the measurement and puts your
+        success rate next to the program's. On the same script, the browser physics matches the Python MuJoCo
+        of the measurements: wrist within 4.8 mm, bowl within 0.01 mm, at real time.
+      </p>
+      <p class="note">
+        While you drive the hand, the robot's body is held still (no whole-body IK), so some situations play
+        the measured rollout instead. Not yet tried with a real gamepad or a person at a webcam, and no human
+        success rates are reported yet.
       </p>
     </div>
   </div>

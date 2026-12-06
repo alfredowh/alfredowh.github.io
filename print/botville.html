@@ -24,7 +24,7 @@
     running for them. Its skills are <b>measured in physics</b>, so it can only do what a real robot could.
   </p>
 
-  <div class="figrow" style="--n:2">
+  <div class="figrow" style="--n:4; gap:2mm">
     <figure class="framed"><img src="../assets/images/projects/botville/home.jpg" alt="The home with Miko, Mika and the robot"><figcaption>Miko and Mika at home</figcaption></figure>
     <figure class="framed"><img src="../assets/images/projects/botville/kitchen.jpg" alt="The robot picks up the knife while Miko cooks"><figcaption>Simi tidies up while Miko cooks</figcaption></figure>
     <figure class="framed"><img src="../assets/images/projects/botville/why-not.jpg" alt="Taking a drink is out of reach, measured 0 of 20"><figcaption>Why it can't: the drinks shelf is too high</figcaption></figure>
@@ -36,8 +36,18 @@
     <li><b>People live their day.</b> Miko and Mika cook, eat, watch TV, bathe, go to work and sleep. Hunger, thirst and fun run down, and an orb above each head shows their mood.</li>
     <li><b>They leave work behind.</b> Dishes on the table, a knife on the counter, a drink asked for from the sofa, a full bin. The robot, Simi, picks up these jobs on its own.</li>
     <li><b>It says why it can't.</b> A shelf too high or a bag too heavy is a measured limit. Change the furniture and see which chores it gains.</li>
-    <li><b>Take over.</b> Watch a job through its eyes and take its hand, or drive it around the home yourself with keys, a gamepad or touch.</li>
+    <li><b>Take over.</b> Watch a job through its eyes and take its hand with keys, a gamepad, touch or your own hand on the webcam (below).</li>
   </ol>
+
+  <h2>Take over: teleoperate the robot</h2>
+  <div class="cols" style="--cols: 1fr 1.15fr; gap: 4mm; margin-bottom: 2mm">
+    <figure class="framed" style="margin:0"><img src="../assets/images/projects/botville/teleop.jpg" alt="Teleop panel with keyboard, gamepad and webcam inputs, the G1 grasping a bowl, and the success monitor"><figcaption>Live physics in the browser: the hand grasps the bowl; the success monitor compares you with the measured program.</figcaption></figure>
+    <div>
+      <p>Watch Simi do a chore up close and that attempt runs in live <b>MuJoCo physics in the browser</b>, its code-as-policy program driving the hand line by line. Press <b>T</b> to take over the right hand, T again to give it back; the program carries on from where the hand is.</p>
+      <p><b>Inputs:</b> keyboard, gamepad, touch (drag with Open, Grip, Close; a second finger for two-handed watering) and webcam hand tracking (MediaPipe, runs locally).</p>
+      <p>A success monitor judges each attempt with the measurement's end-state rule. Browser physics matches the Python MuJoCo of the measurements: wrist within 4.8 mm, bowl within 0.01 mm, at real time.</p>
+    </div>
+  </div>
 
   <div class="cols">
     <div class="box">
@@ -46,7 +56,7 @@
     </div>
     <div class="box">
       <b class="h">Limits</b>
-      Simulation only: a Unitree G1 in MuJoCo, 20 rollouts per measured situation. The residents' needs and the unmeasured skills are assumed rates.
+      Simulation only: a Unitree G1 in MuJoCo, 20 rollouts per measured situation; assumed rates for the residents' needs and unmeasured skills. During takeover the body is held still (no whole-body IK). No human success rates yet.
     </div>
   </div>
 
