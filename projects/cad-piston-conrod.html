@@ -5,32 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kolben &amp; Pleuel — Piston and Connecting Rod — Alfredo Wijaya Hardjoprawiro</title>
 <link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/compact.css">
 <style>
-  .gallery-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .gallery-grid figure {
-    margin: 0;
-  }
-  .gallery-grid figure.wide {
-    grid-column: 1 / -1;
-  }
-  .gallery-grid .gallery-slot {
-    aspect-ratio: 16 / 9;
-  }
-  .gallery-grid .gallery-slot img {
-    object-fit: contain;
-  }
-  .gallery-grid figcaption {
-    color: var(--text-muted);
-    font-size: 0.8rem;
-    text-align: center;
-    margin-top: 0.4rem;
-  }
-  @media (max-width: 720px) {
-    .gallery-grid {
-      grid-template-columns: 1fr;
-    }
+.figrow.cad { grid-template-columns: 2.19fr 1fr; align-items: start; }
+  .cols figure { margin: 0; }
+  @media (max-width: 760px) {
+    .figrow.cad { grid-template-columns: 1fr; }
+    .figrow.cad figure + figure, .cols figure { max-width: 70%; margin: 0 auto; }
   }
 </style>
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
@@ -65,52 +46,43 @@
 <section>
   <div class="container">
     <h2>Overview</h2>
-    <p>
-      One of my first hands-on CAD projects in the B.Eng. Mechatronics program
-      at HS Hannover: a parametric 3D model of a <strong>piston and connecting
-      rod</strong> (<em>Pleuel</em>) assembly, designed in
-      <strong>Autodesk Inventor</strong> in the 1st semester.
+    <p class="claim">
+      One of my first hands-on CAD projects in the B.Eng. Mechatronics program at HS Hannover: a
+      <strong>parametric 3D model of a piston and connecting rod</strong> (<em>Pleuel</em>) assembly,
+      designed in Autodesk Inventor in the 1st semester.
     </p>
+    <div class="figrow cad">
+      <figure class="framed">
+        <img src="../assets/images/projects/cad-piston-conrod/exploded-assembly.png" alt="Exploded view of the connecting rod assembly with bolts, nuts and retaining rings">
+        <figcaption><b>Exploded assembly view</b> of the connecting rod with bolts, nuts and retaining rings.</figcaption>
+      </figure>
+      <figure class="framed">
+        <img src="../assets/images/projects/cad-piston-conrod/piston-rod-assembly.png" alt="Piston and connecting rod assembly">
+        <figcaption><b>Piston and rod assembly.</b></figcaption>
+      </figure>
+    </div>
   </div>
 </section>
 
 <section>
   <div class="container">
-    <h2>Design &amp; Assembly</h2>
-    <ul>
-      <li>Modeled the <strong>piston</strong> (ring grooves, wrist-pin bore, skirt) and a <strong>two-piece connecting rod</strong> — rod and cap — split at the big-end bore.</li>
-      <li>Assembled the parts with mate/insert constraints and standard bolts, nuts, and retaining rings; produced <strong>2D drawings</strong> and a <strong>STEP</strong> export.</li>
-    </ul>
-  </div>
-</section>
-
-<section>
-  <div class="container">
-    <h2>Images</h2>
-    <div class="gallery-grid">
-      <figure>
-        <div class="gallery-slot">
-          <img src="../assets/images/projects/cad-piston-conrod/piston.png"
-               alt="Finished piston model in Autodesk Inventor"
-               onclick="this.classList.toggle('zoomed')">
+    <h2>Design and assembly</h2>
+    <div class="cols" style="--cols: 1.7fr 1fr">
+      <div>
+        <ol class="steps">
+          <li><strong>Parts.</strong> Modeled the piston (ring grooves, wrist-pin bore, skirt) and a two-piece connecting rod, rod and cap, split at the big-end bore.</li>
+          <li><strong>Assembly.</strong> Put the parts together with mate/insert constraints and standard bolts, nuts and retaining rings.</li>
+          <li><strong>Output.</strong> Produced 2D drawings and a STEP export.</li>
+        </ol>
+        <div class="box">
+          <b class="h">Stack</b>
+          Autodesk Inventor: parametric part modeling, assembly constraints, technical drawings, STEP export
         </div>
-        <figcaption>Finished piston model</figcaption>
-      </figure>
-      <figure>
-        <div class="gallery-slot">
-          <img src="../assets/images/projects/cad-piston-conrod/piston-rod-assembly.png"
-               alt="Piston and connecting rod assembly"
-               onclick="this.classList.toggle('zoomed')">
-        </div>
-        <figcaption>Piston and rod assembly</figcaption>
-      </figure>
-      <figure class="wide">
-        <div class="gallery-slot">
-          <img src="../assets/images/projects/cad-piston-conrod/exploded-assembly.png"
-               alt="Exploded view of the connecting rod assembly with bolts, nuts and retaining rings"
-               onclick="this.classList.toggle('zoomed')">
-        </div>
-        <figcaption>Exploded assembly view</figcaption>
+        <p class="links"><a href="cad-piston-conrod_full.html">Full write-up →</a></p>
+      </div>
+      <figure class="framed">
+        <img src="../assets/images/projects/cad-piston-conrod/piston.png" alt="Finished piston model in Autodesk Inventor" loading="lazy">
+        <figcaption><b>Finished piston model.</b></figcaption>
       </figure>
     </div>
   </div>

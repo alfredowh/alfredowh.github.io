@@ -1,0 +1,43 @@
+/* Compact project pages. Same class names as print/print.css, so content moves between
+   a print page and its web page without rewriting. Uses the colour variables of style.css. */
+
+.claim { font-size: 1.1rem; line-height: 1.55; border-left: 3px solid var(--accent);
+  padding: 0.15rem 0 0.15rem 0.9rem; margin: 0 0 1.2rem; }
+
+.facts { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 0.75rem; margin: 0 0 1.4rem; }
+.facts div { border: 1px solid var(--border); border-radius: 8px; padding: 0.65rem 0.8rem;
+  font-size: 0.84rem; color: var(--text-muted); line-height: 1.35; }
+.facts b { display: block; color: var(--accent); font-size: 1.4rem; line-height: 1.15; margin-bottom: 0.2rem; }
+
+ol.steps { margin: 0 0 1rem; padding-left: 1.3rem; }
+ol.steps li { margin: 0 0 0.55rem; padding-left: 0.2rem; }
+
+figure { margin: 0 0 1.2rem; }
+figure img, figure video { display: block; width: 100%; border-radius: 8px; }
+figure.framed img, figure.framed video { border: 1px solid var(--border); }
+figure.white img { background: #fff; }
+figcaption { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.45rem; line-height: 1.4; }
+figcaption b { color: var(--text); }
+.figrow { display: grid; grid-template-columns: repeat(var(--n, 2), 1fr); gap: 1rem; margin-bottom: 1.2rem; }
+.figrow figure { margin: 0; }
+
+.cols { display: grid; grid-template-columns: var(--cols, 1fr 1fr); gap: 1.6rem; align-items: start; }
+
+.table-wrap { overflow-x: auto; margin: 0 0 1rem; }
+table.res { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+table.res th, table.res td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--border); }
+table.res th { color: var(--text-muted); font-weight: 600; font-size: 0.82rem; }
+table.res td.n, table.res th.n { text-align: right; font-variant-numeric: tabular-nums; }
+table.res tr.hl td { font-weight: 700; color: var(--accent); }
+
+.box { background: var(--bg-alt); border: 1px solid var(--border); border-radius: 8px;
+  padding: 0.8rem 1rem; font-size: 0.92rem; margin: 0 0 1rem; }
+.box b.h { display: block; margin-bottom: 0.3rem; color: var(--text); }
+.box ul { margin: 0.2rem 0 0; padding-left: 1.1rem; } .box li { margin: 0.2rem 0; }
+
+p.links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; font-size: 0.95rem; margin-top: 0.4rem; }
+
+@media (max-width: 760px) {
+  .facts { grid-template-columns: 1fr 1fr; }
+  .figrow, .cols { grid-template-columns: 1fr; }
+}

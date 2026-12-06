@@ -1,95 +1,19 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Object Detection for Mobile Robots — Alfredo Wijaya Hardjoprawiro</title>
 <link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/compact.css">
 <style>
-  .inline-figure {
-    --inline-figure-width: 380px;
-    max-width: var(--inline-figure-width);
-    margin: 1.5rem auto;
-    text-align: center;
-  }
-  .inline-figure img {
-    width: 100%;
-    height: auto;
-    cursor: zoom-in;
-  }
-  .inline-figure img.zoomed {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    width: auto;
-    height: auto;
-    max-width: 90vw;
-    max-height: 90vh;
-    transform: translate(-50%, -50%);
-    z-index: 1000;
-    cursor: zoom-out;
-    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.85);
-  }
-  .inline-figure figcaption {
-    color: var(--text-muted);
-    font-size: 0.8rem;
-    margin-top: 0.4rem;
-  }
-  .stack-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
-    margin: 1.5rem 0;
-  }
-  .stack-grid .inline-figure {
-    max-width: var(--stack-figure-width, none);
-    width: 100%;
-    margin: 0 auto;
-  }
-  .stack-col {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-  @media (max-width: 640px) {
-    .stack-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-  section p + ul,
-  section h3 + ul {
-    margin-top: 0.5rem;
-  }
-  /* Let the yolov7 figure fill its gallery-slot, with the source credit
-     overlaid on the image instead of pushed below it. */
-  .gallery-slot figure {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-  }
-  .gallery-slot figure img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .gallery-slot figure figcaption {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.65);
-    color: #fff;
-    font-size: 0.72rem;
-    padding: 0.3rem 0.6rem;
-    text-align: left;
-    pointer-events: none;
-  }
-  .gallery-slot figure figcaption a {
-    color: #fff;
-    text-decoration: underline;
-    pointer-events: auto;
-  }
+.figrow.data { grid-template-columns: 1.66fr 1fr; }
+  table.res th.grp { text-align: center; }
+  table.res td.na { color: var(--text-muted); text-align: center; }
+  table.res td.b { font-weight: 700; color: var(--accent); }
+  .cols figure { margin: 0; }
+  @media (max-width: 760px) { .figrow.data { grid-template-columns: 1fr; } }
+  table.res td.n, table.res th.n { white-space: nowrap; }
 </style>
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 </head>
@@ -122,183 +46,112 @@
 <section>
   <div class="container">
     <h2>Overview</h2>
-    <p>
-      Train <a href="https://arxiv.org/abs/2207.02696" target="_blank" rel="noopener">YOLOv7-Tiny</a> for mobile robot in traffic scenarios under varying environmental conditions.
-      The model is trained on the KITTI dataset, which is a widely used benchmark dataset for autonomous driving and object detection tasks.
-      The evaluation of the model is performed on a custom dataset generated from <a href="./simulation-data-generation.html">this project</a>, 
-      which simulates the specific environment and conditions encountered by mobile robots, including varying lighting and weather conditions.
-      The evaluation focused on assessing the model's performance in terms of accuracy, inference speed, and robustness under varying environmental conditions.
-      YOLOv7-Tiny will be benchmarked against DETR and Vision LSTM, which developed by other students in the same course project.
+    <p class="claim">
+      <a href="https://arxiv.org/abs/2207.02696" target="_blank" rel="noopener">YOLOv7-Tiny</a> trained on
+      KITTI for a mobile robot in traffic scenes, then evaluated on a simulated dataset with varying lighting
+      and weather. Benchmarked against DETR and Vision LSTM, built by other students in the same course
+      project, it gave the <strong>best trade-off between accuracy and efficiency</strong>.
     </p>
-    <p><a href="https://github.com/alfredowh/object-detection" target="_blank" rel="noopener">View repository →</a></p>
-  </div>
-</section>
-
-<section>
-  <div class="container">
-    <h2>Images</h2>
-    <div class="gallery-grid">
-      <div class="gallery-slot">
-        <figure>
-          <img src="../assets/images/projects/object-detection/yolov7.png"
-               alt="YOLOv7-Tiny model architecture"
-               onclick="this.classList.toggle('zoomed')">
-          <figcaption>
-            Source:
-            <a href="https://github.com/open-mmlab/mmyolo/tree/main/configs/yolov7" target="_blank" rel="noopener">open-mmlab YOLOv7</a>
-          </figcaption>
-        </figure>
-      </div>
-      <div class="gallery-slot">
-        <img src="../assets/images/projects/object-detection/kitti_dataset.png"
-             alt="KITTI dataset examples"
-             onclick="this.classList.toggle('zoomed')">
-      </div>
-      <div class="gallery-slot">
-        <img src="../assets/images/projects/object-detection/custom_dataset.png"
-             alt="Custom dataset examples"
-             onclick="this.classList.toggle('zoomed')">
-      </div>
+    <div class="facts" style="--n:4">
+      <div><b>70.88%</b>mAP@.5 on KITTI (8 classes)</div>
+      <div><b>39.45%</b>mAP@.5 on the simulated custom dataset</div>
+      <div><b>0.012 s</b>inference on GPU (RTX 3050 Laptop)</div>
+      <div><b>6.03 M</b>parameters, 12.07 MB memory</div>
+    </div>
+    <div class="figrow data">
+      <figure class="framed">
+        <img src="../assets/images/projects/object-detection/kitti_dataset.png" alt="KITTI dataset example">
+        <figcaption><b>Training data:</b> KITTI, a widely used benchmark for autonomous driving and object detection.</figcaption>
+      </figure>
+      <figure class="framed">
+        <img src="../assets/images/projects/object-detection/custom_dataset.png" alt="Custom dataset examples">
+        <figcaption><b>Evaluation data:</b> simulated mobile-robot scenes from <a href="simulation-data-generation.html">this project</a> (Car, Pedestrian, Truck).</figcaption>
+      </figure>
     </div>
   </div>
 </section>
 
 <section>
   <div class="container">
-    <h2>Evaluation</h2>
-    <p>
-      YOLOv7-Tiny was benchmarked against Vision LSTM and DETR, both developed by
-      other students in the same course project, averaged over 3 training runs.
-    </p>
-    
-
-    <h3>Accuracy on KITTI (8 classes)</h3>
-    <table class="eval-table">
-      <thead>
-        <tr><th>Model</th><th>mAP@.5</th><th>Precision</th><th>Recall</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>YOLOv7-Tiny</strong></td><td><strong>70.88% ± 0.13</strong></td><td><strong>68.92% ± 0.08</strong></td><td><strong>75.66% ± 0.12</strong></td></tr>
-        <tr><td>Vision LSTM</td><td>39.26% ± 0.13</td><td>55.65% ± 0.12</td><td>49.19% ± 0.12</td></tr>
-        <tr><td>DETR</td><td>21.03% ± 0.24</td><td>25.37% ± 0.25</td><td>30.57% ± 0.30</td></tr>
-      </tbody>
-    </table>
-    <div class="stack-grid">
-      <figure class="inline-figure" style="--inline-figure-width: none;">
-        <img src="../assets/images/projects/object-detection/crossmodel_kitti_ap.png" alt="Average precision per class on KITTI across YOLOv7, Vision LSTM and DETR" onclick="this.classList.toggle('zoomed')">
-        <figcaption>Average precision per class</figcaption>
-      </figure>
-      <figure class="inline-figure" style="--inline-figure-width: none;">
-        <img src="../assets/images/projects/object-detection/crossmodel_kitti_precision_recall.png" alt="Precision and recall per class on KITTI across YOLOv7, Vision LSTM and DETR" onclick="this.classList.toggle('zoomed')">
-        <figcaption>Precision and recall per class</figcaption>
-      </figure>
-    </div>
-
-    <h3>Accuracy on custom robot dataset (Car, Pedestrian, Truck)</h3>
-    <p>
-      Accuracy dropped considerably when transferring to the custom dataset generated in
-      <a href="simulation-data-generation.html">the simulation-based evaluation project</a>, reflecting the
-      domain gap between KITTI's real-world driving scenes and the simulated mobile-robot environment.
-    </p>
-    <table class="eval-table">
-      <thead>
-        <tr><th>Model</th><th>mAP@.5</th><th>Precision</th><th>Recall</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>YOLOv7-Tiny</strong></td><td><strong>39.45% ± 0.24</strong></td><td><strong>69.27% ± 0.14</strong></td><td><strong>43.47% ± 0.22</strong></td></tr>
-        <tr><td>Vision LSTM</td><td>7.31% ± 0.03</td><td>29.11% ± 0.04</td><td>15.89% ± 0.05</td></tr>
-      </tbody>
-    </table>
-    <div class="stack-grid">
-      <figure class="inline-figure" style="--inline-figure-width: none;">
-        <img src="../assets/images/projects/object-detection/crossmodel_custom_ap.png" alt="Average precision per class on the custom dataset for YOLOv7 and Vision LSTM" onclick="this.classList.toggle('zoomed')">
-        <figcaption>Average precision per class</figcaption>
-      </figure>
-      <figure class="inline-figure" style="--inline-figure-width: none;">
-        <img src="../assets/images/projects/object-detection/crossmodel_custom_precision_recall.png" alt="Precision and recall per class on the custom dataset for YOLOv7 and Vision LSTM" onclick="this.classList.toggle('zoomed')">
-        <figcaption>Precision and recall per class</figcaption>
-      </figure>
-    </div>
-
-    <h3>Inference speed &amp; model size</h3>
-    <p>
-      YOLOv7-Tiny was also by far the most efficient model, making it the only
-      candidate suitable for real-time inference on robot-grade hardware.
-    </p>
-    <table class="eval-table">
-      <thead>
-        <tr><th>Model</th><th>GPU (RTX 3050 Laptop)</th><th>CPU (i7-11800H)</th><th>Parameters</th><th>Memory</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>YOLOv7-Tiny</strong></td><td><strong>0.012 s</strong></td><td>0.820 s</td><td><strong>6.03 M</strong></td><td><strong>12.07 MB</strong></td></tr>
-        <tr><td>Vision LSTM</td><td>0.054 s</td><td>0.830 s</td><td>92.68 M</td><td>370.56 MB</td></tr>
-        <tr><td>DETR</td><td>0.034 s</td><td><strong>0.158 s</strong></td><td>41.53 M</td><td>166.00 MB</td></tr>
-      </tbody>
-    </table>
-    <div class="stack-grid">
-      <figure class="inline-figure" style="--inline-figure-width: none;">
-        <img src="../assets/images/projects/object-detection/crossmodel_inference_speed.png" alt="Inference time per model on GPU and CPU" onclick="this.classList.toggle('zoomed')">
-        <figcaption>Inference time per model (GPU / CPU)</figcaption>
-      </figure>
-      <figure class="inline-figure" style="--inline-figure-width: none;">
-        <img src="../assets/images/projects/object-detection/crossmodel_model_size.png" alt="Parameter count and memory usage per model" onclick="this.classList.toggle('zoomed')">
-        <figcaption>Parameter count and memory usage</figcaption>
-      </figure>
-    </div>
-
-    <p>
-      Overall, YOLOv7-Tiny achieved the best trade-off between accuracy and efficiency,
-      outperforming Vision LSTM and DETR on KITTI while using roughly 7–15x fewer
-      parameters and running up to 4.5x faster on GPU, making it the most practical
-      choice for onboard deployment on a mobile robot.
-    </p>
-
-    <h3>Effect of fine-tuning (COCO-pretrained vs. KITTI-finetuned)</h3>
-    <p>
-      To isolate the effect of fine-tuning, the COCO-pretrained YOLOv7-Tiny weights
-      were compared directly against the KITTI-finetuned weights on the 4 classes
-      common to both datasets (Car, Pedestrian, Truck, Tram).
-    </p>
-    <table class="eval-table">
-      <thead>
-        <tr><th>Weights</th><th>mAP@.5</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>Finetuned on KITTI</strong></td><td><strong>79.31% ± 0.11</strong></td></tr>
-        <tr><td>Pretrained on COCO only</td><td>36.49% ± 0.23</td></tr>
-      </tbody>
-    </table>
-    <div class="stack-grid">
-      <figure class="inline-figure" style="--inline-figure-width: 400px;">
-        <img src="../assets/images/projects/object-detection/yolo_pretrained_finetuned_ap.png" alt="Average precision per class for COCO-pretrained vs KITTI-finetuned YOLOv7-Tiny" onclick="this.classList.toggle('zoomed')">
-        <figcaption>Average precision per class</figcaption>
-      </figure>
-      <figure class="inline-figure" style="--inline-figure-width: 400px;">
-        <img src="../assets/images/projects/object-detection/yolo_pretrained_finetuned_precision_recall.png" alt="Precision and recall per class for COCO-pretrained vs KITTI-finetuned YOLOv7-Tiny" onclick="this.classList.toggle('zoomed')">
-        <figcaption>Precision and recall per class</figcaption>
-      </figure>
-    </div>
-    <p>
-      Fine-tuning on KITTI more than doubled mAP@.5 (36.49% → 79.31%) and improved
-      precision and recall across all 4 shared classes, with the largest gains on
-      Truck and Tram — classes that are underrepresented or defined differently in
-      COCO — confirming that fine-tuning on domain-specific data was essential
-      rather than relying on COCO-pretrained weights alone.
-    </p>
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><strong>Train.</strong> YOLOv7-Tiny is trained on KITTI.</li>
+      <li><strong>Evaluate.</strong> The model runs on a custom dataset from a Gazebo simulation of a mobile robot's environment, with different lighting and weather.</li>
+      <li><strong>Compare.</strong> Accuracy, inference speed and model size are measured against Vision LSTM and DETR; accuracy is averaged over 3 training runs.</li>
+      <li><strong>Isolate fine-tuning.</strong> The COCO-pretrained weights are compared with the KITTI-finetuned weights on the 4 classes both datasets share (Car, Pedestrian, Truck, Tram).</li>
+    </ol>
   </div>
 </section>
 
-<!--
 <section>
   <div class="container">
-    <h2>Notes</h2>
-    <div class="placeholder-block">
-      Add challenges specific to the mobile robot deployment (e.g. onboard
-      compute constraints, real-time requirements) and future work.
+    <h2>Results</h2>
+    <div class="table-wrap">
+      <table class="res">
+        <thead>
+          <tr><th rowspan="2">Model</th><th class="grp" colspan="3">KITTI (8 classes)</th><th class="grp" colspan="3">Custom dataset (Car, Pedestrian, Truck)</th></tr>
+          <tr><th class="n">mAP@.5</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">mAP@.5</th><th class="n">Precision</th><th class="n">Recall</th></tr>
+        </thead>
+        <tbody>
+          <tr class="hl"><td>YOLOv7-Tiny (mine)</td><td class="n">70.88% ± 0.13</td><td class="n">68.92% ± 0.08</td><td class="n">75.66% ± 0.12</td><td class="n">39.45% ± 0.24</td><td class="n">69.27% ± 0.14</td><td class="n">43.47% ± 0.22</td></tr>
+          <tr><td>Vision LSTM</td><td class="n">39.26% ± 0.13</td><td class="n">55.65% ± 0.12</td><td class="n">49.19% ± 0.12</td><td class="n">7.31% ± 0.03</td><td class="n">29.11% ± 0.04</td><td class="n">15.89% ± 0.05</td></tr>
+          <tr><td>DETR</td><td class="n">21.03% ± 0.24</td><td class="n">25.37% ± 0.25</td><td class="n">30.57% ± 0.30</td><td class="na" colspan="3">not reported</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Accuracy dropped considerably on the custom dataset, reflecting the domain gap between KITTI's
+      real-world driving scenes and the simulated mobile-robot environment.
+    </p>
+    <div class="table-wrap">
+      <table class="res">
+        <thead>
+          <tr><th>Model</th><th class="n">GPU (RTX 3050 Laptop)</th><th class="n">CPU (i7-11800H)</th><th class="n">Parameters</th><th class="n">Memory</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="b">YOLOv7-Tiny (mine)</td><td class="n b">0.012 s</td><td class="n">0.820 s</td><td class="n b">6.03 M</td><td class="n b">12.07 MB</td></tr>
+          <tr><td>Vision LSTM</td><td class="n">0.054 s</td><td class="n">0.830 s</td><td class="n">92.68 M</td><td class="n">370.56 MB</td></tr>
+          <tr><td>DETR</td><td class="n">0.034 s</td><td class="n b">0.158 s</td><td class="n">41.53 M</td><td class="n">166.00 MB</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      YOLOv7-Tiny uses roughly 7–15x fewer parameters and runs up to 4.5x faster on GPU than the other two
+      models. On CPU, DETR is the fastest.
+    </p>
+    <div class="cols" style="--cols: 1.22fr 1fr">
+      <figure class="framed white">
+        <img src="../assets/images/projects/object-detection/crossmodel_kitti_ap.png" alt="Average precision per class on KITTI across YOLOv7, Vision LSTM and DETR" loading="lazy">
+        <figcaption><b>Average precision per class on KITTI</b>, 3 training runs.</figcaption>
+      </figure>
+      <figure class="framed white">
+        <img src="../assets/images/projects/object-detection/yolo_pretrained_finetuned_ap.png" alt="Average precision per class for COCO-pretrained vs KITTI-finetuned YOLOv7-Tiny" loading="lazy">
+        <figcaption><b>Effect of fine-tuning:</b> fine-tuning on KITTI more than doubled mAP@.5 on the 4 shared classes (36.49% → 79.31%), with the largest gains on Truck and Tram.</figcaption>
+      </figure>
     </div>
   </div>
 </section>
--->
+
+<section>
+  <div class="container">
+    <h2>Details</h2>
+    <div class="cols">
+      <div class="box">
+        <b class="h">Stack</b>
+        Python, YOLOv7-Tiny, KITTI, evaluation dataset from my Gazebo simulation project
+      </div>
+      <div class="box">
+        <b class="h">Note</b>
+        Vision LSTM and DETR were built by other students in the same course project. DETR has no numbers on the custom dataset.
+      </div>
+    </div>
+    <p class="links">
+      <a href="https://github.com/alfredowh/object-detection" target="_blank" rel="noopener">Code: object-detection →</a>
+      <a href="simulation-data-generation.html">The evaluation dataset →</a>
+      <a href="object-detection_full.html">Full write-up →</a>
+    </p>
+  </div>
+</section>
 
 <footer class="site-footer">
   <div class="container">

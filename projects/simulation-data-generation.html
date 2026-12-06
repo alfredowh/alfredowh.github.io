@@ -1,62 +1,20 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Generation of Simulation Datasets for Object Detection Evaluation — Alfredo Wijaya Hardjoprawiro</title>
 <link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/compact.css">
 <style>
-  /* Scoped to this page: small, centered, zoomable inline figures. */
-  .inline-figure {
-    --inline-figure-width: 480px;
-    max-width: var(--inline-figure-width);
-    margin: 1.5rem auto;
-    text-align: center;
-  }
-  .inline-figure img,
-  .inline-figure video {
-    width: 100%;
-    height: auto;
-    border-radius: var(--radius);
-  }
-  .inline-figure img {
-    cursor: zoom-in;
-  }
-  .inline-figure img.zoomed {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    width: auto;
-    height: auto;
-    max-width: 90vw;
-    max-height: 90vh;
-    transform: translate(-50%, -50%);
-    z-index: 1000;
-    cursor: zoom-out;
-    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.85);
-  }
-  .inline-figure figcaption {
-    color: var(--text-muted);
-    font-size: 0.8rem;
-    margin-top: 0.4rem;
-  }
-  .stack-grid {
-    display: grid;
-    grid-template-columns: repeat(var(--stack-cols, 2), 1fr);
-    gap: 1.5rem;
-    align-items: start;
-    max-width: 640px;
-    margin: 1.5rem auto;
-  }
-  .stack-grid .inline-figure {
-    max-width: none;
-    width: 100%;
-    margin: 0 auto;
-  }
-  @media (max-width: 640px) {
-    .stack-grid {
-      grid-template-columns: 1fr;
-    }
+.cond { display: grid; grid-template-columns: 3.2rem repeat(4, 1fr); gap: 0.45rem; align-items: center; }
+  .cond .h { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; text-align: center; }
+  .cond .r { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; }
+  .cond img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; }
+  .cond-note { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.6rem; }
+  @media (max-width: 760px) {
+    .cond { grid-template-columns: 2.4rem repeat(4, 1fr); gap: 0.25rem; }
+    .cond .h, .cond .r { font-size: 0.68rem; }
   }
 </style>
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
@@ -91,123 +49,88 @@
 <section>
   <div class="container">
     <h2>Overview</h2>
-    <p>
-      Built a simulation object detection dataset using <strong>ROS 2</strong> and <strong>Gazebo</strong>
-      by simulating a simple traffic environment under diverse environmental conditions.
-      Simulated different times of day (daylight, cloudy, sunset, and night) in Gazebo,
-      while generating weather effects (clear, rain, and fog) using OpenCV image processing.
-      Applied ROS 2 to manage the simulation workflow and data collection.
-
-      Images are annotated in a semi-automated manner using
-      <a href="https://roboflow.com/" target="_blank" rel="noopener">Roboflow</a>,
-      which provides built-in support for automated annotation with
-      <a href="https://github.com/IDEA-Research/GroundingDINO" target="_blank" rel="noopener">Grounding DINO</a>,
-      manual correction of annotations, and exporting labels in various formats.
-
-      Used this annotation tool to annotate over <strong>3,000</strong> objects
-      across the <strong>Car</strong>, <strong>Pedestrian</strong>, and <strong>Truck</strong> classes.
-      The resulting dataset was used to evaluate the robustness and performance of object detection models
-      under varying lighting and weather conditions.
+    <p class="claim">
+      An object detection dataset built in simulation with <strong>ROS 2</strong> and <strong>Gazebo</strong>:
+      a simple traffic environment under different lighting and weather, annotated semi-automatically, and
+      used to test how object detection models hold up when conditions change.
     </p>
-    <p><a href="https://github.com/alfredowh/ros2-object-detection" target="_blank" rel="noopener">View repository →</a></p>
-  </div>
-</section>
-
-<section>
-  <div class="container">
-    <h2>Images</h2>
-    <div class="stack-grid">
-      <figure class="inline-figure">
-        <video controls>
-          <source src="../assets/images/projects/simulation-data-generation/gazebo_scene.mp4" type="video/mp4">
-        </video>
-        <figcaption>Gazebo traffic simulation scene</figcaption>
-      </figure>
-
-      <figure class="inline-figure">
-        <img src="../assets/images/projects/simulation-data-generation/gazebo_bbox.png"
-             alt="Object detection dataset sample image"
-             onclick="this.classList.toggle('zoomed')">
-        <figcaption>Object detection dataset sample image</figcaption>
-      </figure>
+    <div class="facts" style="--n:4">
+      <div><b>3,000+</b>annotated objects</div>
+      <div><b>3 classes</b>Car, Pedestrian, Truck</div>
+      <div><b>4 times of day</b>daylight, cloudy, sunset, night (Gazebo)</div>
+      <div><b>3 weathers</b>clear, rain, fog (OpenCV)</div>
     </div>
-
-    <figure class="inline-figure" style="--inline-figure-width: 800px;">
-      <img src="../assets/images/projects/simulation-data-generation/ros2_node.png"
-           alt="ROS computation graph"
-           onclick="this.classList.toggle('zoomed')">
-      <figcaption>ROS computation graph</figcaption>
+    <figure class="framed">
+      <video controls playsinline preload="none" poster="../assets/images/projects/simulation-data-generation/frame_0002.0s.jpg">
+        <source src="../assets/images/projects/simulation-data-generation/gazebo_scene.mp4" type="video/mp4">
+      </video>
+      <figcaption><b>Gazebo traffic simulation scene.</b></figcaption>
     </figure>
   </div>
 </section>
 
 <section>
   <div class="container">
-    <h2>Simulated Conditions</h2>
-    <div class="table-scroll">
-      <table class="weather-table">
-        <thead>
-          <tr>
-            <th></th>
-            <th>Clear</th>
-            <th>Rainy</th>
-            <th>Foggy</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">Gray Floor &ndash; Clear</th>
-            <td><img src="../assets/images/projects/simulation-data-generation/gif/gray_clear_clear.gif" alt="Gray floor, daylight, clear weather" loading="lazy"></td>
-            <td><img src="../assets/images/projects/simulation-data-generation/gif/gray_clear_rain.gif" alt="Gray floor, daylight, rainy weather" loading="lazy"></td>
-            <td><img src="../assets/images/projects/simulation-data-generation/gif/gray_clear_fog.gif" alt="Gray floor, daylight, foggy weather" loading="lazy"></td>
-          </tr>
-          <tr>
-            <th scope="row">Gray Floor &ndash; Cloudy</th>
-            <td><img src="../assets/images/projects/simulation-data-generation/gif/gray_cloudy_clear.gif" alt="Gray floor, cloudy lighting, clear weather" loading="lazy"></td>
-            <td><img src="../assets/images/projects/simulation-data-generation/gif/gray_cloudy_rain.gif" alt="Gray floor, cloudy lighting, rainy weather" loading="lazy"></td>
-            <td><img src="../assets/images/projects/simulation-data-generation/gif/gray_cloudy_fog.gif" alt="Gray floor, cloudy lighting, foggy weather" loading="lazy"></td>
-          </tr>
-          <tr>
-            <th scope="row">Gray Floor &ndash; Sunset</th>
-            <td><img src="../assets/images/projects/simulation-data-generation/gif/gray_sunset.gif" alt="Gray floor, sunset lighting, clear weather" loading="lazy"></td>
-            <td><img src="../assets/images/projects/simulation-data-generation/gif/gray_sunset_rain.gif" alt="Gray floor, sunset lighting, rainy weather" loading="lazy"></td>
-            <td><img src="../assets/images/projects/simulation-data-generation/gif/gray_sunset_fog.gif" alt="Gray floor, sunset lighting, foggy weather" loading="lazy"></td>
-          </tr>
-          <tr>
-            <th scope="row">Gray Floor &ndash; Night</th>
-            <td><img src="../assets/images/projects/simulation-data-generation/gif/gray_night_clear.gif" alt="Gray floor, night lighting, clear weather" loading="lazy"></td>
-            <td><img src="../assets/images/projects/simulation-data-generation/gif/gray_night_rain.gif" alt="Gray floor, night lighting, rainy weather" loading="lazy"></td>
-            <td><img src="../assets/images/projects/simulation-data-generation/gif/gray_night_fog.gif" alt="Gray floor, night lighting, foggy weather" loading="lazy"></td>
-          </tr>
-          <tr>
-            <th scope="row">Asphalt Floor &ndash; Clear</th>
-            <td><img src="../assets/images/projects/simulation-data-generation/gif/asphalt_clear_clear.gif" alt="Asphalt floor, daylight, clear weather" loading="lazy"></td>
-            <td><img src="../assets/images/projects/simulation-data-generation/gif/asphalt_clear_rain.gif" alt="Asphalt floor, daylight, rainy weather" loading="lazy"></td>
-            <td><img src="../assets/images/projects/simulation-data-generation/gif/asphalt_clear_fog.gif" alt="Asphalt floor, daylight, foggy weather" loading="lazy"></td>
-          </tr>
-          <tr>
-            <th scope="row">Asphalt Floor &ndash; Cloudy</th>
-            <td><img src="../assets/images/projects/simulation-data-generation/gif/asphalt_cloudy_clear.gif" alt="Asphalt floor, cloudy lighting, clear weather" loading="lazy"></td>
-            <td><img src="../assets/images/projects/simulation-data-generation/gif/asphalt_cloudy_rain.gif" alt="Asphalt floor, cloudy lighting, rainy weather" loading="lazy"></td>
-            <td><img src="../assets/images/projects/simulation-data-generation/gif/asphalt_cloudy_fog.gif" alt="Asphalt floor, cloudy lighting, foggy weather" loading="lazy"></td>
-          </tr>
-        </tbody>
-      </table>
+    <h2>How it works</h2>
+    <div class="cols" style="--cols: 1fr 1fr">
+      <ol class="steps">
+        <li><strong>Simulate.</strong> A simple traffic scene in Gazebo, rendered at different times of day (daylight, cloudy, sunset and night).</li>
+        <li><strong>Add weather.</strong> Rain and fog are generated with OpenCV image processing.</li>
+        <li><strong>Collect.</strong> ROS 2 manages the simulation workflow and data collection.</li>
+        <li><strong>Annotate.</strong> Semi-automated in <a href="https://roboflow.com/" target="_blank" rel="noopener">Roboflow</a>: automatic labels from <a href="https://github.com/IDEA-Research/GroundingDINO" target="_blank" rel="noopener">Grounding DINO</a>, manual correction, and export in various label formats.</li>
+        <li><strong>Evaluate.</strong> The dataset tests object detection models under varying lighting and weather, in <a href="object-detection.html">Object Detection for Mobile Robots</a>.</li>
+      </ol>
+      <figure class="framed">
+        <img src="../assets/images/projects/simulation-data-generation/gazebo_bbox.png" alt="Annotated dataset sample images" loading="lazy">
+        <figcaption><b>Dataset samples</b> with Car, Pedestrian and Truck boxes.</figcaption>
+      </figure>
     </div>
+    <figure class="framed white">
+      <img src="../assets/images/projects/simulation-data-generation/ros2_node.png" alt="ROS computation graph" loading="lazy">
+      <figcaption><b>ROS computation graph</b> of the data collection.</figcaption>
+    </figure>
   </div>
 </section>
 
-<!--
 <section>
   <div class="container">
-    <h2>Notes</h2>
-    <div class="placeholder-block">
-      Add details on the simulation setup, the semi-automated labeling
-      approach, and how the dataset was validated against real-world data.
+    <h2>Simulated conditions</h2>
+    <div class="cond">
+      <span></span><span class="h">Daylight</span><span class="h">Cloudy</span><span class="h">Sunset</span><span class="h">Night</span>
+      <span class="r">Clear</span>
+      <img src="../assets/images/projects/simulation-data-generation/gif/gray_clear_clear.gif" alt="Gray floor, daylight, clear weather" loading="lazy">
+      <img src="../assets/images/projects/simulation-data-generation/gif/gray_cloudy_clear.gif" alt="Gray floor, cloudy lighting, clear weather" loading="lazy">
+      <img src="../assets/images/projects/simulation-data-generation/gif/gray_sunset.gif" alt="Gray floor, sunset lighting, clear weather" loading="lazy">
+      <img src="../assets/images/projects/simulation-data-generation/gif/gray_night_clear.gif" alt="Gray floor, night lighting, clear weather" loading="lazy">
+      <span class="r">Rain</span>
+      <img src="../assets/images/projects/simulation-data-generation/gif/gray_clear_rain.gif" alt="Gray floor, daylight, rainy weather" loading="lazy">
+      <img src="../assets/images/projects/simulation-data-generation/gif/gray_cloudy_rain.gif" alt="Gray floor, cloudy lighting, rainy weather" loading="lazy">
+      <img src="../assets/images/projects/simulation-data-generation/gif/gray_sunset_rain.gif" alt="Gray floor, sunset lighting, rainy weather" loading="lazy">
+      <img src="../assets/images/projects/simulation-data-generation/gif/gray_night_rain.gif" alt="Gray floor, night lighting, rainy weather" loading="lazy">
+      <span class="r">Fog</span>
+      <img src="../assets/images/projects/simulation-data-generation/gif/gray_clear_fog.gif" alt="Gray floor, daylight, foggy weather" loading="lazy">
+      <img src="../assets/images/projects/simulation-data-generation/gif/gray_cloudy_fog.gif" alt="Gray floor, cloudy lighting, foggy weather" loading="lazy">
+      <img src="../assets/images/projects/simulation-data-generation/gif/gray_sunset_fog.gif" alt="Gray floor, sunset lighting, foggy weather" loading="lazy">
+      <img src="../assets/images/projects/simulation-data-generation/gif/gray_night_fog.gif" alt="Gray floor, night lighting, foggy weather" loading="lazy">
     </div>
+    <p class="cond-note">Gray floor: time of day in Gazebo (columns) and weather effect (rows). The dataset also has an asphalt floor in daylight and cloudy light; every clip is in the <a href="simulation-data-generation_full.html">full write-up</a>.</p>
   </div>
 </section>
--->
+
+<section>
+  <div class="container">
+    <h2>Details</h2>
+    <div class="box">
+      <b class="h">Stack</b>
+      ROS 2, Gazebo, OpenCV, Roboflow, Grounding DINO
+    </div>
+    <p class="links">
+      <a href="https://github.com/alfredowh/ros2-object-detection" target="_blank" rel="noopener">Code: ros2-object-detection →</a>
+      <a href="object-detection.html">Where the dataset is used →</a>
+      <a href="simulation-data-generation_full.html">Full write-up →</a>
+    </p>
+  </div>
+</section>
 
 <footer class="site-footer">
   <div class="container">
