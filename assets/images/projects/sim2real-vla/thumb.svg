@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" font-family="Helvetica, Arial, sans-serif">
+  <title>Stage 1 trains a base VLA policy; Stage 2 improves it in a deploy, evaluate, correct, update loop.</title>
+  <defs>
+    <marker id="aO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d0661f"/></marker>
+    <marker id="aB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2a5adf"/></marker>
+  </defs>
+  <rect width="800" height="450" fill="#ffffff"/>
+  <!-- stage 1 -->
+  <rect x="40" y="105" width="230" height="240" rx="20" fill="#eef1fd" stroke="#c9d4fa" stroke-width="2"/>
+  <text x="155" y="148" text-anchor="middle" font-size="18" font-weight="700" letter-spacing="2" fill="#2a5adf">STAGE 1</text>
+  <rect x="95" y="170" width="120" height="76" rx="14" fill="#2a5adf"/>
+  <text x="155" y="219" text-anchor="middle" font-size="30" font-weight="700" fill="#fff">VLA</text>
+  <text x="155" y="282" text-anchor="middle" font-size="19" fill="#1a1d23">base policy</text>
+  <text x="155" y="308" text-anchor="middle" font-size="16" fill="#565d6b">from simulation</text>
+  <path d="M276 225 L338 225" stroke="#2a5adf" stroke-width="6" marker-end="url(#aB)"/>
+  <!-- stage 2 loop -->
+  <circle cx="560" cy="225" r="150" fill="#fdf2ea" stroke="#f3cfb4" stroke-width="2"/>
+  <g fill="none" stroke="#d0661f" stroke-width="6" stroke-linecap="round">
+    <path d="M575.0 154.6 A 72 72 0 0 1 630.4 210.0" marker-end="url(#aO)"/>
+    <path d="M630.4 240.0 A 72 72 0 0 1 575.0 295.4" marker-end="url(#aO)"/>
+    <path d="M545.0 295.4 A 72 72 0 0 1 489.6 240.0" marker-end="url(#aO)"/>
+    <path d="M489.6 210.0 A 72 72 0 0 1 545.0 154.6" marker-end="url(#aO)"/>
+  </g>
+  <text x="560" y="220" text-anchor="middle" font-size="16" font-weight="700" letter-spacing="1.5" fill="#d0661f">STAGE 2</text>
+  <text x="560" y="244" text-anchor="middle" font-size="15" fill="#565d6b">loop</text>
+  <text x="560" y="128" text-anchor="middle" font-size="19" font-weight="700" fill="#1a1d23">deploy</text>
+  <text x="676" y="231" text-anchor="middle" font-size="19" font-weight="700" fill="#1a1d23">evaluate</text>
+  <text x="560" y="336" text-anchor="middle" font-size="19" font-weight="700" fill="#1a1d23">correct</text>
+  <text x="446" y="231" text-anchor="middle" font-size="19" font-weight="700" fill="#1a1d23">update</text>
+</svg>

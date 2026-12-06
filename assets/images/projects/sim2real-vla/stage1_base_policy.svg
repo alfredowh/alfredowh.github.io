@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" font-family="Helvetica, Arial, sans-serif">
+  <title>Stage 1: a VLA policy with an action head and two guidance heads (target pose, subtask), trained on randomized scripted demonstrations.</title>
+  <style>
+    .t { font-size: 15px; font-weight: 700; fill: #1a1d23; }
+    .s { font-size: 12.5px; fill: #565d6b; }
+    .c { font-size: 13px; fill: #3d4350; }
+    .k { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; }
+    .h { font-size: 16px; font-weight: 700; fill: #1a1d23; }
+    .lbl { font-size: 12px; font-weight: 700; }
+    .w { font-size: 15px; font-weight: 700; fill: #fff; }
+  </style>
+  <defs>
+    <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a818f"/></marker>
+    <marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a5adf"/></marker>
+    <!-- parallel gripper, 40 x 50, tool point at (20, 44) -->
+    <symbol id="gOpen" viewBox="0 0 40 50"><g fill="#3d4350"><rect x="15" y="0" width="10" height="14" rx="2"/><rect x="4" y="14" width="32" height="7" rx="2"/><rect x="4" y="21" width="6" height="22" rx="2"/><rect x="30" y="21" width="6" height="22" rx="2"/></g></symbol>
+    <symbol id="gClosed" viewBox="0 0 40 50"><g fill="#3d4350"><rect x="15" y="0" width="10" height="14" rx="2"/><rect x="4" y="14" width="32" height="7" rx="2"/><rect x="9" y="21" width="6" height="22" rx="2"/><rect x="25" y="21" width="6" height="22" rx="2"/></g></symbol>
+    <symbol id="gGhost" viewBox="0 0 40 50"><g fill="#eef1fd" fill-opacity="0.55" stroke="#2a5adf" stroke-width="2.2" stroke-dasharray="4 2.5"><rect x="15" y="1" width="10" height="13" rx="2"/><rect x="4" y="14" width="32" height="7" rx="2"/><rect x="4" y="21" width="6" height="22" rx="2"/><rect x="30" y="21" width="6" height="22" rx="2"/></g></symbol>
+    <symbol id="cam" viewBox="0 0 54 38"><rect x="0.5" y="0.5" width="53" height="37" rx="5" fill="#f5f6f8" stroke="#c4c9d2"/><rect x="15" y="12" width="20" height="14" rx="3" fill="#7a818f"/><path d="M35 16 L42 12 L42 26 L35 22 Z" fill="#7a818f"/></symbol>
+  </defs>
+
+  <rect width="1200" height="580" rx="16" fill="#ffffff"/>
+  <text x="30" y="40" class="k" fill="#2a5adf">STAGE 1 · BASE POLICY</text>
+
+  <!-- inputs -->
+  <text x="30" y="72" class="lbl" fill="#7a818f">INPUTS</text>
+  <use href="#cam" x="30" y="84" width="54" height="38"/>
+  <use href="#cam" x="90" y="84" width="54" height="38"/>
+  <use href="#cam" x="150" y="84" width="54" height="38"/>
+  <use href="#cam" x="210" y="84" width="54" height="38"/>
+  <text x="272" y="108" class="s">4 cameras</text>
+  <rect x="30" y="134" width="234" height="30" rx="15" fill="#f5f6f8" stroke="#c4c9d2"/>
+  <text x="147" y="154" text-anchor="middle" class="s" font-style="italic">“grasp and lift the parts”</text>
+  <text x="272" y="154" class="s">task</text>
+  <rect x="30" y="174" width="234" height="30" rx="6" fill="#f5f6f8" stroke="#c4c9d2"/>
+  <text x="147" y="194" text-anchor="middle" class="s">joint positions, gripper</text>
+  <text x="272" y="194" class="s">state</text>
+
+  <path d="M335 144 L383 144" stroke="#7a818f" stroke-width="2.4" marker-end="url(#aG)"/>
+
+  <!-- VLA -->
+  <rect x="390" y="70" width="230" height="148" rx="14" fill="#2a5adf"/>
+  <text x="505" y="112" text-anchor="middle" class="w" font-size="18">VLA policy</text>
+  <text x="505" y="132" text-anchor="middle" font-size="12.5" fill="#dfe7ff">NVIDIA GR00T, fine-tuned</text>
+  <rect x="412" y="148" width="186" height="50" rx="8" fill="#4a74e8"/>
+  <text x="505" y="168" text-anchor="middle" font-size="12" fill="#fff">vision-language backbone</text>
+  <text x="505" y="186" text-anchor="middle" font-size="12" fill="#fff">→ shared features</text>
+
+  <!-- outputs -->
+  <text x="690" y="72" class="lbl" fill="#7a818f">OUTPUTS</text>
+  <path d="M622 112 C 650 112, 655 100, 684 100" fill="none" stroke="#2a5adf" stroke-width="2.2" marker-end="url(#aB)"/>
+  <path d="M622 144 L684 148" fill="none" stroke="#2a5adf" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#aB)"/>
+  <path d="M622 176 C 650 176, 655 196, 684 196" fill="none" stroke="#2a5adf" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#aB)"/>
+
+  <rect x="690" y="83" width="150" height="34" rx="8" fill="#2a5adf"/>
+  <text x="765" y="105" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">Action chunk</text>
+  <text x="856" y="98" class="t" font-size="13.5">main output</text>
+  <text x="856" y="114" class="s">the next robot motions</text>
+
+  <rect x="690" y="131" width="150" height="34" rx="8" fill="#eef1fd" stroke="#2a5adf" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <text x="765" y="153" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2a5adf">Target pose  (b)</text>
+  <text x="856" y="146" class="t" font-size="13.5">guidance head</text>
+  <text x="856" y="162" class="s">where the gripper must be at the end of the subtask</text>
+
+  <rect x="690" y="179" width="150" height="34" rx="8" fill="#eef1fd" stroke="#2a5adf" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <text x="765" y="201" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2a5adf">Subtask  (c)</text>
+  <text x="856" y="194" class="t" font-size="13.5">guidance head</text>
+  <text x="856" y="210" class="s">which phase the task is in right now</text>
+
+  <text x="690" y="242" class="s" font-style="italic">All heads train together; the guidance heads shape the shared features.</text>
+
+  <!-- training data arrow from panel (a) -->
+  <path d="M205 268 C 205 245, 320 245, 384 205" fill="none" stroke="#2a5adf" stroke-width="2.2" marker-end="url(#aB)"/>
+  <text x="108" y="258" class="lbl" fill="#2a5adf">training data</text>
+
+  <!-- panel (a) -->
+  <rect x="20" y="270" width="370" height="290" rx="12" fill="#f8f9fb" stroke="#e2e4e9"/>
+  <text x="40" y="298" class="t">(a) Trajectory randomization</text>
+  <rect x="306" y="358" width="44" height="30" rx="5" fill="#9aa1ad"/>
+  <text x="328" y="404" text-anchor="middle" class="s">part</text>
+  <path d="M70 482 L 322 384" fill="none" stroke="#9aa1ad" stroke-width="2.4" stroke-dasharray="6 5"/>
+  <g fill="none" stroke-width="2.6" stroke-linecap="round">
+    <path d="M70 482 C 90 380, 200 330, 320 384" stroke="#2a5adf"/>
+    <path d="M70 482 C 140 420, 230 440, 322 386" stroke="#4a74e8"/>
+    <path d="M70 482 C 60 420, 150 340, 318 382" stroke="#7d9cf0"/>
+    <path d="M70 482 C 170 480, 250 470, 324 388" stroke="#5b80ec"/>
+    <path d="M70 482 C 120 360, 260 420, 321 385" stroke="#a9bdf6"/>
+  </g>
+  <circle cx="70" cy="482" r="7" fill="#3d4350"/>
+  <text x="84" y="500" class="s">start</text>
+  <path d="M40 324 L70 324" stroke="#9aa1ad" stroke-width="2.4" stroke-dasharray="6 5"/>
+  <text x="76" y="328" class="s">one scripted path</text>
+  <path d="M40 344 L70 344" stroke="#2a5adf" stroke-width="2.6"/>
+  <text x="76" y="348" class="s">randomized paths</text>
+  <text x="40" y="528" class="c">Many valid motions per scene instead of one, so</text>
+  <text x="40" y="545" class="c">the policy learns to reach the part from varied states.</text>
+
+  <!-- panel (b) -->
+  <rect x="415" y="270" width="370" height="290" rx="12" fill="#f8f9fb" stroke="#e2e4e9"/>
+  <text x="435" y="298" class="t">(b) Target-pose head</text>
+  <path d="M435 486 L765 486" stroke="#c4c9d2" stroke-width="3"/>
+  <rect x="670" y="456" width="24" height="30" rx="3" fill="#9aa1ad"/>
+  <use href="#gOpen" x="478" y="330" width="48" height="60"/>
+  <text x="502" y="408" text-anchor="middle" class="s">now</text>
+  <use href="#gGhost" x="658" y="422" width="48" height="60"/>
+  <path d="M530 372 C 580 372, 610 452, 652 452" fill="none" stroke="#2a5adf" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#aB)"/>
+  <text x="690" y="378" text-anchor="middle" class="lbl" fill="#2a5adf">predicted pose</text>
+  <text x="690" y="393" text-anchor="middle" class="lbl" fill="#2a5adf">at subtask end</text>
+  <text x="435" y="528" class="c">Predicts where the gripper has to be when the current</text>
+  <text x="435" y="545" class="c">subtask ends (position and orientation).</text>
+
+  <!-- panel (c) -->
+  <rect x="810" y="270" width="370" height="290" rx="12" fill="#f8f9fb" stroke="#e2e4e9"/>
+  <text x="830" y="298" class="t">(c) Subtask head</text>
+  <!-- three mini scenes -->
+  <g>
+    <path d="M840 402 L930 402" stroke="#c4c9d2" stroke-width="2.4"/>
+    <rect x="871" y="386" width="28" height="16" rx="3" fill="#9aa1ad"/>
+    <use href="#gOpen" x="868" y="318" width="34" height="42"/>
+    <path d="M885 362 L885 378" stroke="#7a818f" stroke-width="1.8" marker-end="url(#aG)"/>
+  </g>
+  <g>
+    <path d="M950 402 L1040 402" stroke="#c4c9d2" stroke-width="2.4"/>
+    <rect x="981" y="386" width="28" height="16" rx="3" fill="#9aa1ad"/>
+    <use href="#gClosed" x="978" y="350" width="34" height="42"/>
+  </g>
+  <g>
+    <path d="M1060 402 L1150 402" stroke="#c4c9d2" stroke-width="2.4"/>
+    <use href="#gClosed" x="1088" y="318" width="34" height="42"/>
+    <rect x="1091" y="354" width="28" height="16" rx="3" fill="#9aa1ad"/>
+    <path d="M1105 392 L1105 376" stroke="#7a818f" stroke-width="1.8" marker-end="url(#aG)"/>
+  </g>
+  <!-- timeline -->
+  <rect x="840" y="420" width="100" height="22" rx="4" fill="#dfe7ff"/>
+  <rect x="950" y="420" width="90" height="22" rx="4" fill="#2a5adf"/>
+  <rect x="1050" y="420" width="100" height="22" rx="4" fill="#dfe7ff"/>
+  <text x="890" y="436" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2a5adf">Approach</text>
+  <text x="995" y="436" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">Grasp</text>
+  <text x="1100" y="436" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2a5adf">Lift</text>
+  <path d="M995 458 L987 470 L1003 470 Z" fill="#1a1d23"/>
+  <text x="995" y="488" text-anchor="middle" class="lbl" fill="#1a1d23">predicted: Grasp</text>
+  <text x="830" y="528" class="c">Predicts which phase the task is in, so the policy</text>
+  <text x="830" y="545" class="c">knows when to close the gripper and when to lift.</text>
+</svg>

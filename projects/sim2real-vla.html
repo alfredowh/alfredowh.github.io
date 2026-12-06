@@ -9,38 +9,15 @@
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <style>
   .claim { font-size: 1.12rem; line-height: 1.5; border-left: 3px solid var(--accent); padding: 0.2rem 0 0.2rem 0.9rem; margin: 0 0 1.2rem; }
-  .fig { margin: 1.2rem 0; }
-  .fig img, .fig video { display: block; width: 100%; border-radius: 6px; }
-  .fig img { cursor: zoom-in; }
+  .fig { margin: 1.2rem 0 0.4rem; }
+  .fig img { display: block; width: 100%; border-radius: 10px; border: 1px solid var(--border); cursor: zoom-in; background: #fff; }
   .fig img.zoomed {
-    position: fixed; top: 50%; left: 50%; width: auto; max-width: 94vw; max-height: 92vh;
+    position: fixed; top: 50%; left: 50%; width: auto; max-width: 96vw; max-height: 94vh;
     transform: translate(-50%, -50%); z-index: 1000; cursor: zoom-out;
-    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.85); background: #fff;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.85);
   }
   .fig figcaption { color: var(--text-muted); font-size: 0.85rem; margin-top: 0.5rem; }
-  .pipeline { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.5rem; margin: 1.2rem 0; counter-reset: step; }
-  .pipeline .step {
-    position: relative; background: var(--bg-alt); border: 1px solid var(--border); border-radius: 8px;
-    padding: 0.6rem 0.65rem; font-size: 0.82rem; line-height: 1.35;
-  }
-  .pipeline .step::before {
-    counter-increment: step; content: counter(step); display: inline-block; width: 1.35rem; height: 1.35rem;
-    border-radius: 50%; background: var(--accent); color: #fff; text-align: center; font-weight: 700;
-    font-size: 0.78rem; line-height: 1.35rem; margin-bottom: 0.3rem;
-  }
-  .pipeline .step strong { display: block; font-size: 0.9rem; margin-bottom: 0.15rem; }
-  .pipeline .step:not(:last-child)::after {
-    content: "→"; position: absolute; right: -0.48rem; top: 40%; color: var(--text-muted); font-size: 0.9rem;
-  }
-  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; margin: 1rem 0 0.4rem; }
-  .kpi { border: 1px solid var(--border); border-radius: 8px; padding: 0.7rem 0.8rem; }
-  .kpi .num { font-size: 1.45rem; font-weight: 700; color: var(--accent); line-height: 1.1; }
-  .kpi .txt { font-size: 0.82rem; color: var(--text-muted); margin-top: 0.25rem; line-height: 1.35; }
-  @media (max-width: 760px) {
-    .pipeline { grid-template-columns: repeat(2, 1fr); }
-    .pipeline .step::after { display: none; }
-    .kpis { grid-template-columns: 1fr; }
-  }
+  .nda { color: var(--text-muted); font-size: 0.85rem; }
 </style>
 </head>
 <body>
@@ -58,7 +35,7 @@
 
 <header class="project-header">
   <div class="container">
-    <h1>A Two-Stage Recipe for Industrial VLA Skills: Sim-to-Real Transfer</h1>
+    <h1>From Simulation to a Reliable Robot Skill: a Two-Stage Recipe for VLA Policies</h1>
     <p class="meta">M.Sc. thesis project in industrial robotics · since 02/2026 · ongoing</p>
     <ul class="tag-list">
       <li class="tag">Vision-Language-Action (VLA)</li>
@@ -75,16 +52,49 @@
   <div class="container">
     <h2>Overview</h2>
     <p class="claim">
-      Stage 1 trains a base VLA policy on synthetic demonstrations only. Stage 2 is a loop that deploys it,
-      collects corrections where it fails and retrains it, until the success rate is good enough to release.
+      A recipe to take a vision-language-action (VLA) policy from synthetic data to a reliable industrial
+      skill. <strong>Stage 1</strong> trains a base policy once, from simulation only.
+      <strong>Stage 2</strong> deploys it and improves it in a loop until it is good enough to release.
     </p>
-    <p><strong>Stage 1, base policy:</strong> trajectory randomization in the scripted demonstrations, and two
-      guidance heads trained next to the actions: a target-pose head (where the gripper must be at the end of the
-      current subtask) and a subtask head (which phase the task is in).</p>
-    <p><strong>Stage 2, improvement loop:</strong> DAgger with corrections from real teleoperation, DAgger with
-      corrections generated in simulation from replayed real rollouts, and residual reinforcement learning on top of
-      the frozen base policy.</p>
-    <p>Illustrated method figures are coming. Results are not shown because the thesis is under NDA.</p>
+    <figure class="fig">
+      <img src="../assets/images/projects/sim2real-vla/overview_two_stage.svg" alt="Stage 1 trains a base VLA policy from synthetic demonstrations. Stage 2 deploys it on the real robot, evaluates it, collects corrections and updates the policy, in a loop until the success rate is good enough." onclick="this.classList.toggle('zoomed')">
+      <figcaption>The two stages. Stage 2 repeats with the newest policy until the success rate is high enough.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <h2>Stage 1: a Base Policy From Simulation</h2>
+    <p>
+      The base policy learns from scripted demonstrations only. Two ideas make it more robust: the scripted
+      motions are <strong>randomized</strong>, so the policy sees many valid ways to reach a part, and two
+      <strong>guidance heads</strong> are trained next to the actions. One predicts where the gripper must be
+      at the end of the current subtask, the other which subtask the robot is in.
+    </p>
+    <figure class="fig">
+      <img loading="lazy" src="../assets/images/projects/sim2real-vla/stage1_base_policy.svg" alt="The VLA takes four camera images, a task instruction and the robot state, and outputs an action chunk plus two guidance outputs: target pose and subtask. Panels show trajectory randomization, the target-pose head and the subtask head." onclick="this.classList.toggle('zoomed')">
+      <figcaption>Top: inputs and outputs of the policy. Bottom: (a) randomized training motions, (b) the target-pose head, (c) the subtask head.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <h2>Stage 2: Learning From Real Failures</h2>
+    <p>
+      Every real run is recorded. When the policy fails, the failure becomes training signal in one of three
+      ways: an operator corrects the robot with <strong>VR teleoperation</strong> (DAgger, real); the real run
+      is <strong>replayed in simulation</strong> and a scripted planner writes the correction (DAgger, sim);
+      or a small <strong>residual policy</strong> learns a correction on top of the frozen base policy from
+      reward (residual RL). DAgger retrains on the synthetic demonstrations plus successful runs and
+      corrections.
+    </p>
+    <figure class="fig">
+      <img loading="lazy" src="../assets/images/projects/sim2real-vla/stage2_improvement_loop.svg" alt="A recorded real failure is used in three ways: (A) an operator corrects it with VR teleoperation, (B) the run is replayed in simulation and a scripted planner writes the correction, (C) a residual policy learns from reward on top of the frozen base policy." onclick="this.classList.toggle('zoomed')">
+      <figcaption>One round of the loop. A and B add correction data and retrain; C adds a learned residual. Each round starts again from the updated policy.</figcaption>
+    </figure>
+    <p class="nda">The thesis is under NDA, so this page shows the method only, without results or images of the real setup.</p>
   </div>
 </section>
 

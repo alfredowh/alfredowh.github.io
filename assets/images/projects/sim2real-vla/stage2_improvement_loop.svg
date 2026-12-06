@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 610" font-family="Helvetica, Arial, sans-serif">
+  <title>Stage 2: a recorded real failure is turned into training signal in three ways: DAgger with real teleoperation, DAgger with scripted corrections in simulation, or residual RL on top of the frozen base policy.</title>
+  <style>
+    .t { font-size: 15px; font-weight: 700; fill: #1a1d23; }
+    .s { font-size: 12.5px; fill: #565d6b; }
+    .c { font-size: 13px; fill: #3d4350; }
+    .k { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; }
+    .lbl { font-size: 12px; font-weight: 700; }
+    .chip { font-size: 12.5px; font-weight: 700; }
+  </style>
+  <defs>
+    <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a818f"/></marker>
+    <marker id="aO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d0661f"/></marker>
+    <marker id="aE" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2e9e6b"/></marker>
+    <symbol id="arm" viewBox="0 0 40 40"><g fill="none" stroke="#d0661f" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 35 L27 35"/><path d="M18 33 L13 18 L29 10"/><path d="M29 10 L33 15"/></g><circle cx="13" cy="18" r="2.6" fill="#d0661f"/><path d="M31 18 L35 15 M34 20 L37 17" stroke="#d0661f" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="x" viewBox="0 0 20 20"><path d="M4 4 L16 16 M16 4 L4 16" stroke="#d64545" stroke-width="3.2" stroke-linecap="round"/></symbol>
+    <symbol id="person" viewBox="0 0 60 80"><circle cx="30" cy="16" r="12" fill="#3d4350"/><rect x="16" y="10" width="28" height="11" rx="4" fill="#d0661f"/><path d="M8 78 C 8 50, 16 36, 30 36 C 44 36, 52 50, 52 78 Z" fill="#3d4350"/><path d="M44 50 L58 42" stroke="#3d4350" stroke-width="6" stroke-linecap="round"/><rect x="53" y="36" width="9" height="12" rx="3" fill="#d0661f"/></symbol>
+    <symbol id="simcube" viewBox="0 0 40 40"><g fill="none" stroke="#7a818f" stroke-width="2.2" stroke-linejoin="round"><path d="M20 4 L35 12 L35 28 L20 36 L5 28 L5 12 Z"/><path d="M5 12 L20 20 L35 12 M20 20 L20 36"/></g></symbol>
+    <symbol id="lock" viewBox="0 0 20 20"><rect x="3" y="9" width="14" height="10" rx="2" fill="#2a5adf"/><path d="M6 9 V6 a4 4 0 0 1 8 0 V9" fill="none" stroke="#2a5adf" stroke-width="2.2"/></symbol>
+  </defs>
+
+  <rect width="1200" height="610" rx="16" fill="#ffffff"/>
+  <text x="30" y="38" class="k" fill="#d0661f">STAGE 2 · ONE ROUND OF THE LOOP</text>
+
+  <!-- common start -->
+  <rect x="30" y="54" width="300" height="72" rx="10" fill="#fdf2ea" stroke="#f0c4a3"/>
+  <use href="#arm" x="44" y="70" width="40" height="40"/>
+  <text x="96" y="84" class="t">Current policy</text>
+  <text x="96" y="102" class="s">runs on the real robot</text>
+  <text x="96" y="118" class="s">on new scenes</text>
+  <path d="M332 90 L368 90" stroke="#d0661f" stroke-width="2.4" marker-end="url(#aO)"/>
+
+  <rect x="374" y="54" width="300" height="72" rx="10" fill="#fdf2ea" stroke="#f0c4a3"/>
+  <circle cx="404" cy="90" r="11" fill="#d64545"/>
+  <text x="422" y="95" class="lbl" fill="#d64545">REC</text>
+  <text x="466" y="84" class="t">Every run is recorded</text>
+  <text x="466" y="102" class="s">camera images, joint states,</text>
+  <text x="466" y="118" class="s">the policy's actions</text>
+  <path d="M676 90 L712 90" stroke="#d0661f" stroke-width="2.4" marker-end="url(#aO)"/>
+
+  <rect x="718" y="54" width="452" height="72" rx="10" fill="#fdf2ea" stroke="#f0c4a3"/>
+  <circle cx="742" cy="112" r="5" fill="#3d4350"/>
+  <path d="M742 112 C 770 80, 800 72, 830 80" fill="none" stroke="#7a818f" stroke-width="2.6"/>
+  <path d="M830 80 C 850 86, 862 98, 868 108" fill="none" stroke="#d64545" stroke-width="2.6" stroke-dasharray="5 4"/>
+  <use href="#x" x="862" y="102" width="16" height="16"/>
+  <circle cx="830" cy="80" r="5" fill="#d0661f"/>
+  <text x="900" y="84" class="t">A failure is found</text>
+  <text x="900" y="102" class="s">the state where it went wrong</text>
+  <text x="900" y="118" class="s">is kept (orange dot)</text>
+
+  <!-- fan-out -->
+  <path d="M944 126 L944 160 M205 160 L995 160" fill="none" stroke="#d0661f" stroke-width="2.4"/>
+  <path d="M205 160 L205 182" stroke="#d0661f" stroke-width="2.4" marker-end="url(#aO)"/>
+  <path d="M600 160 L600 182" stroke="#d0661f" stroke-width="2.4" marker-end="url(#aO)"/>
+  <path d="M995 160 L995 182" stroke="#d0661f" stroke-width="2.4" marker-end="url(#aO)"/>
+  <text x="600" y="150" text-anchor="middle" class="s" font-style="italic">three ways to turn the failure into a training signal</text>
+
+  <!-- column A: DAgger real -->
+  <rect x="20" y="186" width="370" height="290" rx="12" fill="#f8f9fb" stroke="#e2e4e9"/>
+  <text x="40" y="214" class="t">(A) DAgger, real teleoperation</text>
+  <use href="#person" x="44" y="250" width="54" height="72"/>
+  <text x="71" y="342" text-anchor="middle" class="s">operator</text>
+  <circle cx="140" cy="360" r="5" fill="#3d4350"/>
+  <path d="M140 360 C 160 320, 190 300, 220 296" fill="none" stroke="#7a818f" stroke-width="2.6"/>
+  <path d="M220 296 C 245 300, 262 320, 270 342" fill="none" stroke="#d64545" stroke-width="2.4" stroke-dasharray="5 4" opacity="0.6"/>
+  <use href="#x" x="263" y="340" width="16" height="16" opacity="0.6"/>
+  <path d="M220 296 C 255 285, 290 270, 326 262" fill="none" stroke="#2e9e6b" stroke-width="3" marker-end="url(#aE)"/>
+  <rect x="332" y="250" width="28" height="22" rx="3" fill="#9aa1ad"/>
+  <circle cx="220" cy="296" r="6" fill="#d0661f"/>
+  <path d="M104 282 C 140 270, 180 275, 212 292" fill="none" stroke="#d0661f" stroke-width="1.8" stroke-dasharray="3 3"/>
+  <text x="142" y="266" class="lbl" fill="#d0661f">VR teleop</text>
+  <text x="290" y="246" class="lbl" fill="#2e9e6b">correction</text>
+  <circle cx="48" cy="400" r="10" fill="#d0661f"/><text x="48" y="405" text-anchor="middle" class="lbl" fill="#fff">1</text>
+  <text x="66" y="398" class="c">At the failure, an operator takes over</text>
+  <text x="66" y="415" class="c">the robot with VR teleoperation.</text>
+  <circle cx="48" cy="442" r="10" fill="#d0661f"/><text x="48" y="447" text-anchor="middle" class="lbl" fill="#fff">2</text>
+  <text x="66" y="440" class="c">The correction is recorded as a</text>
+  <text x="66" y="457" class="c">new episode.</text>
+
+  <!-- column B: DAgger sim -->
+  <rect x="415" y="186" width="370" height="290" rx="12" fill="#f8f9fb" stroke="#e2e4e9"/>
+  <text x="435" y="214" class="t">(B) DAgger, simulated corrections</text>
+  <rect x="435" y="246" width="110" height="112" rx="8" fill="#fff" stroke="#c4c9d2"/>
+  <text x="490" y="264" text-anchor="middle" class="lbl" fill="#7a818f">real log</text>
+  <circle cx="452" cy="340" r="4" fill="#3d4350"/>
+  <path d="M452 340 C 465 310, 485 296, 500 294" fill="none" stroke="#7a818f" stroke-width="2.4"/>
+  <path d="M500 294 C 512 298, 520 310, 524 324" fill="none" stroke="#d64545" stroke-width="2.2" stroke-dasharray="4 3"/>
+  <use href="#x" x="517" y="321" width="14" height="14"/>
+  <circle cx="500" cy="294" r="5" fill="#d0661f"/>
+  <path d="M549 302 L 589 302" stroke="#7a818f" stroke-width="2.4" marker-end="url(#aG)"/>
+  <text x="569" y="292" text-anchor="middle" class="lbl" fill="#7a818f">replay</text>
+  <rect x="595" y="238" width="170" height="128" rx="8" fill="#fff" stroke="#7a818f" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <use href="#simcube" x="735" y="244" width="24" height="24"/>
+  <text x="608" y="258" class="lbl" fill="#7a818f">simulation</text>
+  <circle cx="614" cy="348" r="4" fill="#3d4350"/>
+  <path d="M614 348 C 630 314, 652 300, 670 298" fill="none" stroke="#7a818f" stroke-width="2.4"/>
+  <path d="M670 298 C 695 290, 718 284, 734 282" fill="none" stroke="#2e9e6b" stroke-width="3" marker-end="url(#aE)"/>
+  <rect x="738" y="272" width="20" height="18" rx="3" fill="#9aa1ad"/>
+  <circle cx="670" cy="298" r="5" fill="#d0661f"/>
+  <text x="676" y="330" class="lbl" fill="#2e9e6b">scripted</text>
+  <text x="676" y="345" class="lbl" fill="#2e9e6b">planner</text>
+  <circle cx="443" cy="400" r="10" fill="#d0661f"/><text x="443" y="405" text-anchor="middle" class="lbl" fill="#fff">1</text>
+  <text x="461" y="398" class="c">The recorded real run is replayed in</text>
+  <text x="461" y="415" class="c">simulation, step by step.</text>
+  <circle cx="443" cy="442" r="10" fill="#d0661f"/><text x="443" y="447" text-anchor="middle" class="lbl" fill="#fff">2</text>
+  <text x="461" y="440" class="c">From the failure state, the scripted</text>
+  <text x="461" y="457" class="c">planner writes the correction.</text>
+
+  <!-- column C: residual RL -->
+  <rect x="810" y="186" width="370" height="290" rx="12" fill="#f8f9fb" stroke="#e2e4e9"/>
+  <text x="830" y="214" class="t">(C) Residual reinforcement learning</text>
+  <rect x="830" y="244" width="130" height="40" rx="8" fill="#eef1fd" stroke="#2a5adf" stroke-width="1.6"/>
+  <use href="#lock" x="840" y="254" width="18" height="18"/>
+  <text x="864" y="269" class="chip" fill="#2a5adf">π₀  frozen</text>
+  <rect x="830" y="300" width="130" height="40" rx="8" fill="#fdf2ea" stroke="#d0661f" stroke-width="1.6"/>
+  <text x="895" y="325" text-anchor="middle" class="chip" fill="#d0661f">residual policy</text>
+  <path d="M962 264 C 1000 264, 1010 280, 1034 290" fill="none" stroke="#2a5adf" stroke-width="2.2" marker-end="url(#aG)"/>
+  <text x="990" y="256" class="lbl" fill="#2a5adf">action</text>
+  <path d="M962 320 C 1000 320, 1010 306, 1034 300" fill="none" stroke="#d0661f" stroke-width="2.2" marker-end="url(#aG)"/>
+  <text x="980" y="338" class="lbl" fill="#d0661f">+ small fix</text>
+  <circle cx="1050" cy="295" r="14" fill="#fff" stroke="#3d4350" stroke-width="2"/>
+  <path d="M1043 295 h14 M1050 288 v14" stroke="#3d4350" stroke-width="2.2"/>
+  <path d="M1066 295 L1100 295" stroke="#3d4350" stroke-width="2.2" marker-end="url(#aG)"/>
+  <use href="#arm" x="1106" y="274" width="40" height="40"/>
+  <path d="M1126 318 L1126 362 L895 362 L895 344" fill="none" stroke="#2e9e6b" stroke-width="2.2" marker-end="url(#aE)"/>
+  <text x="1010" y="356" text-anchor="middle" class="lbl" fill="#2e9e6b">reward</text>
+  <circle cx="838" cy="400" r="10" fill="#d0661f"/><text x="838" y="405" text-anchor="middle" class="lbl" fill="#fff">1</text>
+  <text x="856" y="398" class="c">The base policy stays frozen; a small</text>
+  <text x="856" y="415" class="c">residual policy adds a correction.</text>
+  <circle cx="838" cy="442" r="10" fill="#d0661f"/><text x="838" y="447" text-anchor="middle" class="lbl" fill="#fff">2</text>
+  <text x="856" y="440" class="c">It learns from reward, in simulation</text>
+  <text x="856" y="457" class="c">or on the real robot.</text>
+
+  <!-- outcome bands -->
+  <path d="M205 476 L205 500" stroke="#d0661f" stroke-width="2.4" marker-end="url(#aO)"/>
+  <path d="M600 476 L600 500" stroke="#d0661f" stroke-width="2.4" marker-end="url(#aO)"/>
+  <path d="M995 476 L995 500" stroke="#d0661f" stroke-width="2.4" marker-end="url(#aO)"/>
+
+  <rect x="20" y="506" width="765" height="84" rx="12" fill="#fdf2ea" stroke="#f3cfb4"/>
+  <text x="40" y="532" class="t">A and B: retrain the policy on</text>
+  <rect x="40" y="546" width="196" height="30" rx="15" fill="#eef1fd" stroke="#2a5adf"/>
+  <text x="138" y="566" text-anchor="middle" class="chip" fill="#2a5adf">synthetic demos (Stage 1)</text>
+  <text x="250" y="567" class="t">+</text>
+  <rect x="266" y="546" width="160" height="30" rx="15" fill="#e6f5ee" stroke="#2e9e6b"/>
+  <text x="346" y="566" text-anchor="middle" class="chip" fill="#1f7a52">successful rollouts</text>
+  <text x="440" y="567" class="t">+</text>
+  <rect x="456" y="546" width="110" height="30" rx="15" fill="#fff" stroke="#d0661f"/>
+  <text x="511" y="566" text-anchor="middle" class="chip" fill="#d0661f">corrections</text>
+  <path d="M576 561 L612 561" stroke="#d0661f" stroke-width="2.4" marker-end="url(#aO)"/>
+  <text x="620" y="557" class="t" font-size="13.5">updated policy,</text>
+  <text x="620" y="574" class="s">next round</text>
+
+  <rect x="810" y="506" width="370" height="84" rx="12" fill="#fdf2ea" stroke="#f3cfb4"/>
+  <text x="830" y="532" class="t">C: deploy the combined policy</text>
+  <rect x="830" y="546" width="60" height="30" rx="15" fill="#eef1fd" stroke="#2a5adf"/>
+  <text x="860" y="566" text-anchor="middle" class="chip" fill="#2a5adf">π₀</text>
+  <text x="900" y="567" class="t">+</text>
+  <rect x="916" y="546" width="90" height="30" rx="15" fill="#fff" stroke="#d0661f"/>
+  <text x="961" y="566" text-anchor="middle" class="chip" fill="#d0661f">residual</text>
+  <path d="M1014 561 L1046 561" stroke="#d0661f" stroke-width="2.4" marker-end="url(#aO)"/>
+  <text x="1054" y="557" class="t" font-size="13.5">next round</text>
+  <text x="1054" y="574" class="s">same loop</text>
+</svg>
