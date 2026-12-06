@@ -5,6 +5,7 @@
 <meta name="max-pages" content="1">
 <title>Botville: Supervise a Household Humanoid — Alfredo Wijaya Hardjoprawiro</title>
 <link rel="stylesheet" href="print.css">
+<style>.shots img { aspect-ratio: 3 / 2; object-fit: cover; }</style>
 </head>
 <body>
 
@@ -15,9 +16,9 @@
   </header>
 
   <h1 class="title">Botville: Supervise a Household Humanoid</h1>
-  <div class="meta">Personal project · 11/2026 – 12/2026 · playable in the browser ·
+  <div class="meta">Personal project · 11/2026 – 12/2026 · playable in the browser · v0.10.3 ·
     <a href="https://alfredowh.github.io/botville/">play</a> · <a href="https://github.com/alfredowh/botville">code</a></div>
-  <ul class="tags"><li>UI/UX design</li><li>Unitree G1</li><li>MuJoCo</li><li>Code as policy</li><li>Multi-agent path planning</li><li>WebAssembly</li><li>three.js</li></ul>
+  <ul class="tags"><li>UI/UX design</li><li>Unitree G1</li><li>MuJoCo</li><li>Code as policy</li><li>Multi-agent path planning</li><li>WebAssembly</li><li>three.js</li><li>Hand tracking</li><li>Inverse kinematics</li></ul>
 
   <p class="claim">
     A life sim in the browser, in the spirit of The Sims: people live in a home, and a humanoid robot keeps it
@@ -33,30 +34,33 @@
 
   <h2>How it plays</h2>
   <ol class="steps">
-    <li><b>People live their day.</b> Miko and Mika cook, eat, watch TV, bathe, go to work and sleep. Hunger, thirst and fun run down, and an orb above each head shows their mood.</li>
-    <li><b>They leave work behind.</b> Dishes on the table, a knife on the counter, a drink asked for from the sofa, a full bin. The robot, Simi, picks up these jobs on its own.</li>
-    <li><b>It says why it can't.</b> A shelf too high or a bag too heavy is a measured limit. Change the furniture and see which chores it gains.</li>
-    <li><b>Take over.</b> Watch a job through its eyes and take its hand with keys, a gamepad, touch or your own hand on the webcam (below).</li>
+    <li><b>People live their day.</b> Miko and Mika cook, eat, watch TV, go to work and sleep; an orb above each head shows their mood.</li>
+    <li><b>They leave work behind.</b> Dishes on the table, a drink asked for, a full bin; the robot, Simi, picks them up on its own.</li>
+    <li><b>It says why it can't.</b> A shelf too high or a bag too heavy is a measured limit; change the furniture to fix it.</li>
+    <li><b>Take over or drive.</b> Watch a job through its eyes and take its hand, or drive it yourself (below).</li>
   </ol>
 
   <h2>Take over: teleoperate the robot</h2>
-  <p>When Simi starts a chore at normal speed, or while you watch it up close, that attempt runs in live <b>MuJoCo physics in the browser</b>, its code-as-policy program driving the hand line by line. Press <b>T</b> to take over the right hand, T again to give it back; the program carries on from where the hand is.</p>
-  <div class="figrow" style="--n:3; gap:2.4mm">
+  <p>When Simi starts a chore at normal speed, or while you watch it up close, that attempt runs in live <b>MuJoCo physics in the browser</b>, its code-as-policy program driving the hand line by line. Press <b>T</b> to take over the right hand with keys, a gamepad, touch or your own hand on the webcam; T again gives it back, and the program carries on from where the hand is. A success monitor judges each attempt with the measurement's end-state rule.</p>
+  <div class="figrow shots" style="--n:4; gap:2mm">
     <figure class="framed"><img src="../assets/images/projects/botville/eyes.jpg" alt="The Eyes camera: the view from the G1's head, looking at its hands during a live chore"><figcaption><b>Eyes:</b> the robot's head camera, as its program closes the hand on a bowl.</figcaption></figure>
-    <figure class="framed"><img src="../assets/images/projects/botville/touch.jpg" alt="Touch takeover: drag to move the hand, with Open, Grip and Close buttons"><figcaption><b>Touch:</b> drag to move the hand, a slider for reach; Open, Grip, Close. A second finger drives the left hand when watering.</figcaption></figure>
-    <figure class="framed"><img src="../assets/images/projects/botville/webcam-hand.jpg" alt="Webcam frame of a hand gripping a bowl, with the 21 tracked hand landmarks drawn on it"><figcaption><b>Webcam:</b> your own hand moves the robot's. MediaPipe tracks it locally; frames never leave the browser.</figcaption></figure>
+    <figure class="framed"><img src="../assets/images/projects/botville/touch.jpg" alt="Touch takeover: drag to move the hand, with Open, Grip and Close buttons"><figcaption><b>Touch:</b> drag to move the hand; Open, Grip, Close.</figcaption></figure>
+    <figure class="framed"><img src="../assets/images/projects/botville/webcam-hand.jpg" alt="Webcam frame of a hand gripping a bowl, with the 21 tracked hand landmarks drawn on it"><figcaption><b>Webcam:</b> MediaPipe tracks your hand locally; frames never leave the browser.</figcaption></figure>
+    <figure class="framed"><img src="../assets/images/projects/botville/webcam-takeover.jpg" alt="Webcam takeover in the game, through the robot's eyes: the webcam picture with the tracked hand at the top left, the robot's hand at the bowl"><figcaption><b>In the game:</b> your hand (top left) steers Simi's hand to the bowl, seen through its eyes.</figcaption></figure>
   </div>
-  <p>Keyboard and gamepad work too. A success monitor judges each attempt with the measurement's end-state rule. Browser physics matched the Python MuJoCo of the measurements (measured in v0.7): wrist within 4.8 mm, bowl within 0.01 mm, at real time.</p>
 
-  <div class="cols">
-    <div class="box">
-      <b class="h">Stack</b>
-      TypeScript, three.js, React, MuJoCo (Python and WebAssembly), Unitree G1
+  <div class="cols" style="--cols: 1fr 0.82fr">
+    <div>
+      <h2>Drive it yourself</h2>
+      <p>Any time, with keys, a gamepad or touch joysticks. <b>Walk</b>: it walks where you push, around furniture and people. <b>Hands</b>: you steer one hand to a point in 3D and turn it at the wrist; inverse kinematics bends the arm within the G1's joint limits. Each hand grips on its own.</p>
+      <div class="box">
+        <b class="h">Limits</b>
+        Simulation only: a Unitree G1 in MuJoCo, 20 rollouts per measured situation; the residents' needs and unmeasured skills are assumed rates. During takeover the body is held still (no whole-body IK); the drive pose is drawn on the model, not simulated. No human success rates yet.
+        <b class="h" style="margin-top:1.2mm">Stack</b>
+        TypeScript, three.js, React, MuJoCo (Python and WebAssembly), MediaPipe, Unitree G1
+      </div>
     </div>
-    <div class="box">
-      <b class="h">Limits</b>
-      Simulation only: a Unitree G1 in MuJoCo, 20 rollouts per measured situation; assumed rates for the residents' needs and unmeasured skills. During takeover the body is held still (no whole-body IK). No human success rates yet.
-    </div>
+    <figure class="framed"><img src="../assets/images/projects/botville/drive.jpg" alt="Driving the G1 in Hands mode on a phone: the right hand raised and gripping, two joysticks"><figcaption><b>Hands mode on touch:</b> the right hand raised and gripping; joysticks move it, Turn tilts and turns it, GL / GR grip.</figcaption></figure>
   </div>
 
   <div class="foot"><span>alfredowh.github.io/projects/botville.html</span><span>1 / 1</span></div>
