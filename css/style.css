@@ -505,3 +505,12 @@ table.weather-table img {
     display: flex;
   }
 }
+
+.card-body h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+.card-body h3 a:hover {
+  color: var(--accent, #2a5adf);
+  text-decoration: underline;
+}
