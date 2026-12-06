@@ -9,8 +9,10 @@
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <style>
   .split { display: grid; grid-template-columns: minmax(300px, 1.15fr) 1fr; gap: 2.2rem; align-items: start; }
-  .split video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; background: #000; }
-  .split .cap { color: var(--text-muted); font-size: 0.82rem; margin: 0.45rem 0 0; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+  .shots figure { margin: 0; }
+  .shots img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; border: 1px solid rgba(0, 0, 0, 0.08); }
+  .shots figcaption { color: var(--text-muted); font-size: 0.8rem; line-height: 1.35; margin-top: 0.3rem; }
   .claim { font-size: 1.12rem; line-height: 1.5; border-left: 3px solid var(--accent); padding: 0.2rem 0 0.2rem 0.9rem; margin: 0 0 1.3rem; }
   .steps { list-style: none; padding: 0; margin: 0 0 1.3rem; counter-reset: step; display: grid; gap: 0.7rem; }
   .steps li { position: relative; padding-left: 2.2rem; line-height: 1.45; }
@@ -60,33 +62,31 @@
 
 <section>
   <div class="container split">
-    <div>
-      <video autoplay muted loop playsinline preload="metadata" poster="../assets/images/projects/botville/poster.jpg">
-        <source src="../assets/images/projects/botville/demo.mp4" type="video/mp4">
-      </video>
-      <p class="cap">The main view: two residents, and the G1 clearing the table. Simulation.</p>
+    <div class="shots">
+      <figure><a href="../assets/images/projects/botville/home.jpg" target="_blank" rel="noopener"><img src="../assets/images/projects/botville/home.jpg" alt="Botville's main view: the home with Miko, Mika and the robot" loading="lazy"></a><figcaption>Miko and Mika at home</figcaption></figure>
+      <figure><a href="../assets/images/projects/botville/kitchen.jpg" target="_blank" rel="noopener"><img src="../assets/images/projects/botville/kitchen.jpg" alt="The robot picks up the knife while Miko cooks" loading="lazy"></a><figcaption>Simi tidies up while Miko cooks</figcaption></figure>
+      <figure><a href="../assets/images/projects/botville/why-not.jpg" target="_blank" rel="noopener"><img src="../assets/images/projects/botville/why-not.jpg" alt="The fridge's actions: taking a drink is out of reach, measured 0 of 20" loading="lazy"></a><figcaption>Why it can't: the drinks shelf is too high</figcaption></figure>
+      <figure><a href="../assets/images/projects/botville/mood.jpg" target="_blank" rel="noopener"><img src="../assets/images/projects/botville/mood.jpg" alt="Mika's mood, its reasons and her needs" loading="lazy"></a><figcaption>Mika's mood, its reasons, her needs</figcaption></figure>
     </div>
     <div>
       <p class="claim">
-        The idea comes from life-sim games like The Sims: watching and directing people at home, as
-        in a game, becomes the way to supervise a home robot, with Botville's own original look. Design a home, move in a humanoid, and tell it what to do,
-        not how. Its household skills are
-        <strong>programs measured in physics</strong>, so the game shows what the robot can really
-        do in your home, and why it can't.
+        A life sim in the browser, in the spirit of The Sims: people live in a home, and a
+        humanoid robot keeps it running for them. Its skills are <strong>measured in physics</strong>,
+        so it can only do what a real robot could.
       </p>
       <ol class="steps">
-        <li><strong>Live</strong>Two residents with needs and a mood cook, eat, ask for drinks and go to
-          work. What they leave behind becomes the robot's jobs.</li>
-        <li><strong>Plan</strong>The G1 picks jobs itself and plans collision-free paths around
-          people. When it can't do a job, it says why, such as a drinks shelf out of its measured reach.</li>
-        <li><strong>Measure</strong>Eleven skills, from a can in the fridge to a cutting board, are
-          short programs run in MuJoCo with perception noise, 20 rollouts per situation.</li>
-        <li><strong>Take over</strong>Jobs run live in the browser in MuJoCo WebAssembly. Take the
-          robot's hand with keyboard, gamepad, webcam or touch.</li>
+        <li><strong>People live their day</strong>Miko and Mika cook, eat, watch TV, bathe, go to work
+          and sleep. Hunger, thirst and fun run down, and an orb above each head shows their mood.</li>
+        <li><strong>They leave work behind</strong>Dishes on the table, a knife on the counter, a drink
+          asked for from the sofa, a full bin. The robot, Simi, picks up these jobs on its own.</li>
+        <li><strong>It says why it can't</strong>A shelf too high or a bag too heavy is a measured
+          limit. Change the furniture and see which chores it gains.</li>
+        <li><strong>Take over</strong>Watch a job through its eyes and take its hand, or drive it
+          around the home yourself with keys, a gamepad or touch.</li>
       </ol>
       <p class="note">
-        Simulation only: legs are kinematic, grasps use a weld assist, and the unmeasured skills
-        and the residents' needs are assumed rates.
+        Simulation only: a Unitree G1 in MuJoCo, 20 rollouts per measured situation. The residents'
+        needs and the unmeasured skills are assumed rates.
       </p>
       <p class="doc-link">
         <a href="https://alfredowh.github.io/botville/" target="_blank" rel="noopener">Play in the browser</a>
