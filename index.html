@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Alfredo Wijaya Hardjoprawiro</title>
-<meta name="description" content="Portfolio of Alfredo Wijaya Hardjoprawiro">
+<meta name="description" content="Alfredo Wijaya Hardjoprawiro: robot learning, vision-language-action policies and simulation. Push a simulated humanoid in your browser.">
 <link rel="stylesheet" href="css/style.css">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 </head>
@@ -24,222 +24,171 @@
 
 <header class="hero">
   <div class="container hero-grid">
-    <div class="hero-main">
+    <div>
       <h1>Alfredo Wijaya Hardjoprawiro</h1>
+      <p class="lead">I teach robots new skills, and work on what happens when they fail.</p>
       <p class="tagline">
-        Master's student in Artificial Intelligence with a background in machine learning
-        and deep learning, particularly in computer vision, autonomous systems, and robotics.
+        Master's student in Artificial Intelligence at TH Ingolstadt, working on robot learning,
+        vision-language-action policies and simulation.
       </p>
-      <ul class="tag-list domains-list">
-        <li class="tag">Embodied AI</li>
-        <li class="tag">Robot Learning</li>
-        <li class="tag">Computer Vision</li>
-        <li class="tag">Machine Learning</li>
-        <li class="tag">Deep Learning</li>
-      </ul>
       <div class="links">
-        <a class="btn primary" href="projects.html">View Projects</a>
+        <a class="btn primary" href="#flagships">See the projects</a>
         <a class="btn" href="https://github.com/alfredowh" target="_blank" rel="noopener">GitHub</a>
         <a class="btn" href="https://www.linkedin.com/in/alfredo-wh" target="_blank" rel="noopener">LinkedIn</a>
       </div>
     </div>
-    <div class="hero-skills">
-      <div class="skill-group">
-        <h3>Programming</h3>
-        <ul class="tag-list">
-          <li class="tag">Python</li>
-          <li class="tag">MATLAB</li>
-          <li class="tag">C/C++</li>
-        </ul>
+    <div>
+      <div data-g1>
+        <div class="g1-stage">
+          <video class="clip" muted loop playsinline preload="none" poster="assets/clips/g1-push.jpg" src="assets/clips/g1-push.mp4" aria-label="A simulated Unitree G1 walks, is pushed from the side and keeps its balance"></video>
+          <p class="g1-error" hidden>The simulation could not start in this browser.</p>
+          <button class="play" type="button" hidden>▶ Push the robot</button>
+        </div>
       </div>
-      <div class="skill-group">
-        <h3>Libraries &amp; Frameworks</h3>
-        <ul class="tag-list">
-          <li class="tag">PyTorch</li>
-          <li class="tag">TensorFlow</li>
-          <li class="tag">OpenCV</li>
-          <li class="tag">OpenAI Gym</li>
-        </ul>
-      </div>
-      <div class="skill-group">
-        <h3>Tools &amp; Platforms</h3>
-        <ul class="tag-list">
-          <li class="tag">ROS2</li>
-          <li class="tag">Gazebo</li>
-          <li class="tag">Isaac Sim</li>
-          <li class="tag">AzureML</li>
-          <li class="tag">MLflow</li>
-          <li class="tag">Simulink</li>
-          <li class="tag">Git</li>
-          <li class="tag">Docker</li>
-          <li class="tag">Linux</li>
-          <li class="tag">Autodesk Inventor</li>
-          <li class="tag">TwinCAT</li>
-          <li class="tag">TIA Portal</li>
-        </ul>
-      </div>
+      <p class="g1-note">Runs live in your browser (loads 3 MB): a simulated Unitree G1, balanced by Unitree's pretrained walking policy. <a href="projects/g1-push.html">How hard can you push it?</a></p>
     </div>
   </div>
 </header>
 
-<section id="featured-projects">
+<section id="flagships">
   <div class="container">
-    <h2>Featured Projects</h2>
-    <div class="project-grid">
-      <div class="card">
-        <div class="card-thumb"><a href="projects/sim2real-vla.html"><img src="assets/images/projects/sim2real-vla/thumb.svg" alt="Stage 1 trains a base VLA policy from simulation; Stage 2 improves it in a deploy, evaluate, correct, update loop"></a></div>
-        <div class="card-body">
-          <p class="badge-row"><strong>M.Sc. thesis</strong> <span class="badge">Ongoing</span></p>
-          <h3><a href="projects/sim2real-vla.html">Sim-to-Real VLA: a Two-Stage Recipe</a></h3>
-          <p>A <strong>GR00T</strong> base policy trained on synthetic demonstrations, with trajectory randomization and
-             two guidance heads (target pose, subtask), then improved in a loop with <strong>DAgger</strong> corrections
-             from teleoperation or simulation, or residual RL.</p>
-          <p class="stack"><strong>Stack:</strong> NVIDIA GR00T, Isaac Sim, teleoperation, DAgger, residual RL</p>
-          <div class="card-links">
-            <a href="projects/sim2real-vla.html">Details →</a>
-          </div>
+    <h2>Main projects</h2>
+
+    <article class="flagship">
+      <a class="media diagram" href="projects/sim2real-vla.html" tabindex="-1"><img src="assets/images/projects/sim2real-vla/thumb.svg" alt="Stage 1 trains a base VLA policy from simulation; Stage 2 improves it in a deploy, evaluate, correct, update loop"></a>
+      <div>
+        <p class="kind">M.Sc. thesis, with Schaeffler, ongoing</p>
+        <h3><a href="projects/sim2real-vla.html">From simulation to a reliable robot skill</a></h3>
+        <p>A two-stage recipe for vision-language-action policies. Stage 1 trains a GR00T policy on simulated
+          demonstrations only. Stage 2 deploys it, and turns each real failure into a correction.</p>
+        <p class="evidence">The page shows the method. Results are not public, because the work is done together with Schaeffler.</p>
+        <div class="card-links"><a href="projects/sim2real-vla.html">See the method</a></div>
+      </div>
+    </article>
+
+    <article class="flagship">
+      <a class="media" href="projects/graft.html" tabindex="-1"><video class="clip" muted loop playsinline preload="none" poster="assets/clips/graft.jpg" src="assets/clips/graft.mp4" aria-label="A G1 humanoid fails on an unexpected box, tries a recovery in a digital twin, then succeeds"></video><span class="sim-tag">Simulation</span></a>
+      <div>
+        <p class="kind">Personal project</p>
+        <h3><a href="projects/graft.html">GRAFT: a robot that writes its own recoveries</a></h3>
+        <p>When something unexpected breaks the robot's main policy, an LLM agent writes a short recovery
+          program. The robot runs it only after it has worked in a digital twin.</p>
+        <div class="card-links">
+          <a href="projects/graft.html">See how it works</a>
+          <a href="https://github.com/alfredowh/graft" target="_blank" rel="noopener">GitHub</a>
         </div>
       </div>
+      <ol class="flow">
+        <li><strong>Fail</strong>A box is on the plate. The policy never saw that.</li>
+        <li><strong>Ask</strong>A monitor notices, and a person chooses how to recover.</li>
+        <li><strong>Write</strong>An LLM agent plans a fix and writes the code.</li>
+        <li><strong>Rehearse</strong>The fix runs in a twin built from the robot's camera.</li>
+        <li><strong>Keep</strong>The robot runs it and saves it in its behavior tree.</li>
+      </ol>
+    </article>
 
-      <div class="card">
-        <div class="card-thumb"><a href="projects/graft.html"><img src="assets/images/projects/graft/thumb_v2.gif" alt="GRAFT loop: a G1 humanoid fails on an unexpected obstacle, an LLM agent writes a recovery, and the recovery is saved into the behavior tree"></a></div>
-        <div class="card-body">
-          <p class="badge-row"><strong>Personal project</strong></p>
-          <h3><a href="projects/graft.html">GRAFT: Generative Recovery And Fallback Trees</a></h3>
-          <p>Agentic behavior trees: when the main policy fails in production, the robot writes a recovery, tests it in a <strong>digital twin</strong>, and keeps it in its tree.</p>
-          <p class="stack"><strong>Stack:</strong> Behavior trees, code as policy, SmolVLA, MuJoCo, Unitree G1</p>
-          <div class="card-links">
-            <a href="projects/graft.html">Details →</a>
-            <a href="https://github.com/alfredowh/graft" target="_blank" rel="noopener">GitHub</a>
-          </div>
+    <article class="flagship">
+      <a class="media" href="projects/botville.html" tabindex="-1"><video class="clip" muted loop playsinline preload="none" poster="assets/clips/botville.jpg" src="assets/clips/botville.mp4" aria-label="A G1 humanoid clears the table in a simulated home while two residents watch TV"></video><span class="sim-tag">Simulation</span></a>
+      <div>
+        <p class="kind">Personal projects, playable in the browser</p>
+        <h3><a href="projects/botville.html">A humanoid you can play with</a></h3>
+        <p><strong>Botville</strong> is a life sim where a Unitree G1 keeps a home running. Its skills are measured
+          in physics, and you can take over its hand. The <strong>push test</strong> lets you find out how hard a
+          shove the G1 survives.</p>
+        <p class="evidence">Push test: it stays up in <strong>77 of 80</strong> trials at 100 N and in <strong>0 of 80</strong> at 350 N.</p>
+        <div class="card-links">
+          <a href="https://alfredowh.github.io/botville/" target="_blank" rel="noopener">Play Botville</a>
+          <a href="projects/g1-push.html">Push the G1</a>
+          <a href="projects/botville.html">About Botville</a>
         </div>
       </div>
+    </article>
+  </div>
+</section>
 
-      <div class="card">
-        <div class="card-thumb"><a href="projects/botville.html"><img src="assets/images/projects/botville/gameplay.gif" alt="Botville's main view: two residents at home and a Unitree G1 clearing the table"></a></div>
-        <div class="card-body">
-          <p class="badge-row"><strong>Personal project</strong></p>
-          <h3><a href="projects/botville.html">Botville: Supervise a Household Humanoid</a></h3>
-          <p>Inspired by life-sim games like <strong>The Sims</strong>: a game-like front end to deploy and supervise a home humanoid. Behind it, the <strong>Unitree G1</strong>'s skills run on a <strong>MuJoCo</strong> physics backend, and you can take over its hand live.</p>
-          <p class="stack"><strong>Stack:</strong> TypeScript, three.js, MuJoCo (Python and WebAssembly), Unitree G1</p>
-          <div class="card-links">
-            <a href="projects/botville.html">Details →</a>
-            <a href="https://alfredowh.github.io/botville/" target="_blank" rel="noopener">Play</a>
-            <a href="https://github.com/alfredowh/botville" target="_blank" rel="noopener">GitHub</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-thumb"><a href="projects/ants.html"><img src="assets/images/projects/ants/demo.gif" alt="ANTS Studio demo: phone clip, hand tracking and simulated rollout"></a></div>
-        <div class="card-body">
-          <p class="badge-row" style="align-items:center;column-gap:0.15rem"><img src="assets/images/meta-logo.svg" alt="Meta" style="height:calc(1.1em - 2pt)"> <strong>Meta Global AI Hackathon</strong> <span class="badge">Submitted</span></p>
+<section id="more-projects">
+  <div class="container">
+    <h2>More projects</h2>
+    <ul class="mini-list">
+      <li class="mini">
+        <a class="media" href="projects/ants.html" tabindex="-1"><video class="clip" muted loop playsinline preload="none" poster="assets/clips/ants.jpg" src="assets/clips/ants.mp4" aria-label="A simulated robot arm puts a bowl on a plate with a generated program"></video><span class="sim-tag">Simulation</span></a>
+        <div>
           <h3><a href="projects/ants.html">ANTS: Adversarial Agentic Task Synthesis</a></h3>
-          <p>A human video, not text, is the prompt: a VLM writes the robot program, and an adversary finds the failure cases. No training.</p>
-          <p class="stack"><strong>Stack:</strong> SAM 3/3.1, Muse Wonder, Muse Spark, LIBERO</p>
-          <div class="card-links">
-            <a href="projects/ants.html">Details →</a>
-            <a href="https://github.com/alfredowh/ANTS" target="_blank" rel="noopener">GitHub</a>
-            <a href="https://dev.meta.ai/events/global-hackathon" target="_blank" rel="noopener">Hackathon</a>
-          </div>
+          <p>One human video in, a hardened robot program out, with no training. The first generated program passes <strong>47 of 50</strong> held-out perturbed cases. Team project, submitted to the Meta Global AI Hackathon.</p>
+          <p><a href="projects/ants.html">Details</a> · <a href="https://github.com/alfredowh/ANTS" target="_blank" rel="noopener">GitHub</a> · <a href="https://dev.meta.ai/events/global-hackathon" target="_blank" rel="noopener">Hackathon</a></p>
         </div>
-      </div>
+      </li>
+      <li class="mini">
+        <a class="media" href="projects/hurobo.html" tabindex="-1"><video class="clip" muted loop playsinline preload="none" poster="assets/clips/hurobo.jpg" src="assets/clips/hurobo.mp4" aria-label="A human hand puts a bowl on a plate, beside a simulated robot arm repeating it"></video></a>
+        <div>
+          <h3><a href="projects/hurobo.html">hurobo: from phone video of a human hand to a robot policy</a></h3>
+          <p>SmolVLA trained only on data generated from 12 phone clips solves <strong>14 of 20</strong> held-out layouts in simulation. The pretrained checkpoints solve none.</p>
+          <p><a href="projects/hurobo.html">Details</a> · <a href="https://github.com/alfredowh/hurobo" target="_blank" rel="noopener">GitHub</a></p>
+        </div>
+      </li>
+      <li class="mini">
+        <a class="media" href="projects/gaussian-splat-scan.html" tabindex="-1"><video class="clip" muted loop playsinline preload="none" poster="assets/clips/gaussian-splat.jpg" src="assets/clips/gaussian-splat.mp4" aria-label="Camera orbit around a 3D Gaussian-splat model of a table with a bowl and a plate"></video></a>
+        <div>
+          <h3><a href="projects/gaussian-splat-scan.html">Phone video to a metric 3D scene with Gaussian splatting</a></h3>
+          <p>A real table, bowl and plate as a 3D model with true scale: the plate measures <strong>26 cm</strong>, against 25.5 cm with a ruler.</p>
+          <p><a href="projects/gaussian-splat-scan.html">Details</a> · <a href="https://github.com/alfredowh/hurobo" target="_blank" rel="noopener">GitHub</a></p>
+        </div>
+      </li>
+      <li class="mini">
+        <a class="media" href="projects/object-detection.html" tabindex="-1"><img loading="lazy" src="assets/images/projects/object-detection/yolov7.png" alt="YOLOv7 model architecture"></a>
+        <div>
+          <h3><a href="projects/object-detection.html">Object detection for mobile robots</a></h3>
+          <p>YOLOv7-Tiny for traffic scenes: <strong>70.88% mAP@.5</strong> on KITTI at 0.012 s per image on a laptop GPU.</p>
+          <p><a href="projects/object-detection.html">Details</a> · <a href="https://github.com/alfredowh/object-detection" target="_blank" rel="noopener">GitHub</a></p>
+        </div>
+      </li>
+      <li class="mini">
+        <a class="media" href="projects/simulation-data-generation.html" tabindex="-1"><img loading="lazy" src="assets/images/projects/simulation-data-generation/gazebo_bbox.png" alt="Gazebo scene with object detection bounding boxes"></a>
+        <div>
+          <h3><a href="projects/simulation-data-generation.html">Simulated datasets to evaluate object detection</a></h3>
+          <p>More than <strong>3,000 annotated objects</strong> from ROS 2 and Gazebo, across four times of day and three weather conditions.</p>
+          <p><a href="projects/simulation-data-generation.html">Details</a> · <a href="https://github.com/alfredowh/ros2-object-detection" target="_blank" rel="noopener">GitHub</a></p>
+        </div>
+      </li>
+      <li class="mini">
+        <a class="media" href="projects/bus-prediction.html" tabindex="-1"><img loading="lazy" src="assets/images/projects/bus-prediction/convlstm.png" alt="ConvLSTM model architecture"></a>
+        <div>
+          <h3><a href="projects/bus-prediction.html">Bus travel and arrival time prediction</a></h3>
+          <p>A ConvLSTM for a digital twin of public transport in Ingolstadt, with the lowest error of three models on <strong>all three test lines</strong>. Team project.</p>
+          <p><a href="projects/bus-prediction.html">Details</a></p>
+        </div>
+      </li>
+      <li class="mini">
+        <a class="media" href="projects/model-compression.html" tabindex="-1"><img loading="lazy" src="assets/images/projects/model-compression/pruning-granularity.png" alt="Pruning granularity from irregular to regular"></a>
+        <div>
+          <h3><a href="projects/model-compression.html">Model compression: pruning and knowledge distillation</a></h3>
+          <p>Four ways to prune MobileNetV2 and three ways to win the accuracy back. Knowledge distillation recovers the most.</p>
+          <p><a href="projects/model-compression.html">Details</a> · <a href="https://github.com/alfredowh/model-compression" target="_blank" rel="noopener">GitHub</a></p>
+        </div>
+      </li>
+      <li class="mini">
+        <a class="media" href="projects/beer-classification.html" tabindex="-1"><img loading="lazy" src="assets/images/projects/beer-classification/beer.png" alt="Beer bottles from the dataset"></a>
+        <div>
+          <h3><a href="projects/beer-classification.html">Beer brand classification</a></h3>
+          <p>EfficientNetV2M tells 49 German beer brands apart with <strong>99.79%</strong> accuracy on the final test set. Team project.</p>
+          <p><a href="projects/beer-classification.html">Details</a></p>
+        </div>
+      </li>
+    </ul>
+    <p><a href="projects.html">All projects as cards</a></p>
+  </div>
+</section>
 
-      <div class="card">
-        <div class="card-thumb"><a href="projects/hurobo.html"><img src="assets/images/projects/hurobo/dataset_replay_synchronised.gif" alt="Recorded human demo beside its LIBERO robot replay"></a></div>
-        <div class="card-body">
-          <h3><a href="projects/hurobo.html">hurobo: From Phone Video of a Human Hand to a Robot Policy</a></h3>
-          <p>Train <strong>SmolVLA</strong> on LIBERO bowl-on-plate demos generated from phone videos of a
-             human hand (<strong>100</strong> successful episodes generated from 12 clips), with <strong>Gaussian-splat</strong> scans
-             of the real scene. Fine-tuned policy reaches <strong>14/20</strong> on held-out layouts.</p>
-          <div class="card-links">
-            <a href="projects/hurobo.html">Details →</a>
-            <a href="https://github.com/alfredowh/hurobo" target="_blank" rel="noopener">GitHub</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-thumb"><a href="projects/gaussian-splat-scan.html"><img src="assets/images/projects/gaussian-splat-scan/scene_orbit.gif" alt="3D Gaussian-splat sweep of the real table scene"></a></div>
-        <div class="card-body">
-          <h3><a href="projects/gaussian-splat-scan.html">Phone Video to a Metric Photoreal 3D Scene using Gaussian Splatting</a></h3>
-          <p>Metric <strong>3D Gaussian-splat</strong> model of a real table, bowl and plate from phone
-             video, using <strong>COLMAP</strong>, <strong>gsplat</strong> and a <strong>ChArUco</strong> board for scale.</p>
-          <div class="card-links">
-            <a href="projects/gaussian-splat-scan.html">Details →</a>
-            <a href="https://github.com/alfredowh/hurobo" target="_blank" rel="noopener">GitHub</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-thumb"><a href="projects/model-compression.html"><img src="assets/images/projects/model-compression/pruning-granularity.png" alt="Model Compression"></a></div>
-        <div class="card-body">
-          <h3><a href="projects/model-compression.html">Model Compression: Pruning & Knowledge Distillation</a></h3>
-          <p>Optimize MobileNetV2 using pruning and knowledge distillation to compress an
-             object recognition model while preserving accuracy.</p>
-          <div class="card-links">
-            <a href="projects/model-compression.html">Details →</a>
-            <a href="https://github.com/alfredowh/model-compression" target="_blank" rel="noopener">GitHub</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-thumb"><a href="projects/simulation-data-generation.html"><img src="assets/images/projects/simulation-data-generation/gazebo_bbox.png" alt="Gazebo scene with object detection bounding boxes"></a></div>
-        <div class="card-body">
-          <h3><a href="projects/simulation-data-generation.html">Generation of Simulation Datasets for Object Detection Evaluation</a></h3>
-            <p>Simulation-based object detection evaluation dataset (3,000+ objects) using 
-              <strong>ROS 2</strong> and <strong>Gazebo</strong> with semi-automated labeling across 
-              varying traffic and weather conditions
-            </p>
-          <div class="card-links">
-            <a href="projects/simulation-data-generation.html">Details →</a>
-            <a href="https://github.com/alfredowh/ros2-object-detection" target="_blank" rel="noopener">GitHub</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-thumb"><a href="projects/object-detection.html"><img src="assets/images/projects/object-detection/yolov7.png" alt="YOLOv7 model architecture"></a></div>
-        <div class="card-body">
-          <h3><a href="projects/object-detection.html">Object Detection for Mobile Robots</a></h3>
-          <p>Train <a href="https://arxiv.org/abs/2207.02696" target="_blank" rel="noopener">YOLOv7-Tiny</a> for mobile robot in traffic scenarios under varying environmental conditions.</p>
-          <div class="card-links">
-            <a href="projects/object-detection.html">Details →</a>
-            <a href="https://github.com/alfredowh/object-detection" target="_blank" rel="noopener">GitHub</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-thumb"><a href="projects/bus-prediction.html"><img src="assets/images/projects/bus-prediction/convlstm.png" alt="ConvLSTM model architecture"></a></div>
-        <div class="card-body">
-          <h3><a href="projects/bus-prediction.html">Bus Travel &amp; Arrival Time Prediction (ConvLSTM)</a></h3>
-          <p>Digital twin of Ingolstadt public transport predicting bus travel
-             and arrival times using a ConvLSTM model.</p>
-          <div class="card-links">
-            <a href="projects/bus-prediction.html">Details →</a>
-          </div>
-        </div>
-      </div>
-      
-      <div class="card">
-        <div class="card-thumb"><a href="projects/beer-classification.html"><img src="assets/images/projects/beer-classification/beer.png" alt="Beer classifications"></a></div>
-        <div class="card-body">
-          <h3><a href="projects/beer-classification.html">Beer Brand Classification using Deep Learning</a></h3>
-          <p>Deep learning model for classifying beer bottles into 49 German brewery categories. 
-              Achieved <strong>99.79%</strong> accuracy on the final test set using <strong>EfficientNetV2M</strong> with 
-              transfer learning and data augmentation.</p>
-          </p>
-          <div class="card-links">
-            <a href="projects/beer-classification.html">Details →</a>
-          </div>
-        </div>
-      </div>
-
-    </div>
-    <p style="margin-top:1.5rem;"><a href="projects.html">See all projects →</a></p>
+<section id="skills">
+  <div class="container">
+    <h2>Skills</h2>
+    <dl class="skills">
+      <dt>Programming</dt><dd>Python, C/C++, MATLAB</dd>
+      <dt>Machine learning</dt><dd>PyTorch, TensorFlow, OpenCV, OpenAI Gym, MLflow, AzureML</dd>
+      <dt>Robotics and simulation</dt><dd>ROS 2, Isaac Sim, Gazebo, Simulink</dd>
+      <dt>Tools</dt><dd>Git, Docker, Linux</dd>
+      <dt>Automation and CAD</dt><dd>TwinCAT, TIA Portal, Autodesk Inventor</dd>
+    </dl>
   </div>
 </section>
 

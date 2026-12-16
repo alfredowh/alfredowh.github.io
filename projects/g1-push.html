@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Push the G1: a Humanoid Balancing in Your Browser — Alfredo Wijaya Hardjoprawiro</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/compact.css">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<meta name="description" content="Push a simulated Unitree G1 and see whether it keeps its balance. MuJoCo physics and the walking policy run live in the browser.">
+<style>
+  .demo { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
+  .heat { border-collapse: separate; border-spacing: 2px; width: 100%; min-width: 34rem; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+  .heat th { font-weight: 600; color: var(--text-muted); font-size: 0.82rem; padding: 0.35rem 0.5rem; }
+  .heat tbody th { text-align: left; white-space: nowrap; }
+  .heat td { text-align: center; padding: 0.5rem 0.2rem; border-radius: 4px; color: var(--text);
+    background: color-mix(in srgb, var(--accent) calc(var(--p) * 42%), var(--bg-alt)); }
+  @media (max-width: 760px) { .demo { grid-template-columns: 1fr; gap: 1.2rem; } }
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="container">
+    <a class="brand" href="../index.html">Personal Homepage</a>
+    <button class="nav-toggle" aria-label="Toggle navigation">☰</button>
+    <ul>
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../projects.html" class="active">Projects</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="project-header">
+  <div class="container">
+    <h1>Push the G1: a Humanoid Balancing in Your Browser</h1>
+    <p class="meta">Personal project · 12/2026 · simulation</p>
+    <ul class="tag-list">
+      <li class="tag">Unitree G1</li>
+      <li class="tag">MuJoCo</li>
+      <li class="tag">WebAssembly</li>
+      <li class="tag">Reinforcement learning policy</li>
+      <li class="tag">three.js</li>
+    </ul>
+    <dl class="rrl">
+      <div><dt>My role</dt><dd>I ported the simulation and the policy to the browser and measured the push limits. The walking policy itself is Unitree's pretrained one.</dd></div>
+      <div><dt>Result</dt><dd>It stays up in 77 of 80 trials at 100 N and in 0 of 80 at 350 N. The port walks the same path as the Python original.</dd></div>
+      <div><dt>Limits</dt><dd>Simulation only. The arms and waist are fixed, the floor is flat, and I trained nothing.</dd></div>
+    </dl>
+  </div>
+</header>
+
+<section>
+  <div class="container demo">
+    <div>
+      <div data-g1>
+        <div class="g1-stage">
+          <video class="clip" muted loop playsinline preload="none" poster="../assets/clips/g1-push.jpg" src="../assets/clips/g1-push.mp4" aria-label="A simulated Unitree G1 walks, is pushed from the side and keeps its balance"></video>
+          <p class="g1-error" hidden>The simulation could not start in this browser.</p>
+          <button class="play" type="button" hidden>▶ Push the robot</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h2 style="margin-top:0">Try it</h2>
+      <ol class="steps">
+        <li><strong>Click the robot</strong> to push it away from you, or use the direction buttons.</li>
+        <li><strong>Set the force</strong> with the slider. Each push lasts 0.2 s.</li>
+        <li><strong>Drag</strong> to look around. If the robot falls, it stands up again after three seconds.</li>
+      </ol>
+      <p class="g1-note">The simulation loads 3 MB and runs on your device. The robot weighs 32 kg here, so a 100 N push for 0.2 s changes
+        its speed by about 0.6 m/s.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <h2>How hard can you push it?</h2>
+    <p>Trials out of 20 in which the robot stays up while it walks at 0.5 m/s.</p>
+    <div class="table-wrap">
+      <table class="heat">
+        <thead>
+          <tr><th scope="col" style="text-align:left">Pushed</th><th scope="col">50 N</th><th scope="col">100 N</th><th scope="col">150 N</th><th scope="col">200 N</th><th scope="col">250 N</th><th scope="col">300 N</th><th scope="col">350 N</th><th scope="col">400 N</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">From behind</th><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:0.2">4</td><td style="--p:0">0</td><td style="--p:0">0</td><td style="--p:0">0</td><td style="--p:0">0</td></tr>
+          <tr><th scope="row">From the front</th><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:0.25">5</td><td style="--p:0">0</td><td style="--p:0">0</td><td style="--p:0">0</td></tr>
+          <tr><th scope="row">From its right</th><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:0.5">10</td><td style="--p:0.4">8</td><td style="--p:0.25">5</td><td style="--p:0.05">1</td><td style="--p:0">0</td><td style="--p:0">0</td></tr>
+          <tr><th scope="row">From its left</th><td style="--p:1">20</td><td style="--p:0.85">17</td><td style="--p:0.55">11</td><td style="--p:0.55">11</td><td style="--p:0.15">3</td><td style="--p:0.05">1</td><td style="--p:0">0</td><td style="--p:0">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>It copes best with a push from the front: it stayed up in all 20 trials at 200 N. Sideways pushes are harder,
+      and between 150 and 250 N the same push sometimes topples it and sometimes does not, depending on the moment.</p>
+    <p class="g1-note">Each trial starts with slightly different joint angles and pushes at a random moment of the gait. It counts as
+      upright if the pelvis stays above 0.5 m for 5 s after the push. Measured with the same code that runs on this page.
+      <a href="../assets/g1/push_results.json">Raw results</a></p>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><strong>Physics.</strong> MuJoCo, compiled to WebAssembly, simulates the G1 at 500 steps per second.</li>
+      <li><strong>Balance.</strong> Fifty times per second, Unitree's policy reads the joint angles, the tilt and the
+        walking command and sets targets for the 12 leg joints. It is a small recurrent network, so plain JavaScript runs it.</li>
+      <li><strong>Push.</strong> A click adds a horizontal force to the upper body. The policy is not told about it: it only
+        feels the tilt and the motion that follow.</li>
+      <li><strong>Check.</strong> Over a 10 s walk, the browser version stays within 0.1 mm of the original Python and PyTorch setup.</li>
+    </ol>
+    <p class="links">
+      <a href="botville.html">Botville: the G1 in a home</a>
+      <a href="graft.html">GRAFT: the G1 recovers from failures</a>
+      <a href="https://github.com/alfredowh/alfredowh.github.io/tree/main/js/g1" target="_blank" rel="noopener">Code on GitHub</a>
+    </p>
+    <p class="g1-note">Robot model and walking policy: <a href="https://github.com/unitreerobotics/unitree_rl_gym" target="_blank" rel="noopener">unitree_rl_gym</a>
+      (<a href="../assets/g1/LICENSE-unitree.txt">BSD-3</a>). Not affiliated with Unitree.
+      Physics: <a href="https://github.com/google-deepmind/mujoco" target="_blank" rel="noopener">MuJoCo</a> (Apache-2.0).</p>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>Alfredo Wijaya Hardjoprawiro — M.Sc. Artificial Intelligence, TH Ingolstadt</p>
+    <div class="links">
+      <a href="mailto:alh7017@thi.de">alh7017@thi.de</a>
+      <a href="mailto:alfredowijaya@gmail.com">alfredowijaya@gmail.com</a>
+      <a href="https://github.com/alfredowh" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/alfredo-wh" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://alfredowh.github.io" target="_blank" rel="noopener">alfredowh.github.io</a>
+    </div>
+  </div>
+</footer>
+
+<script src="../js/main.js"></script>
+</body>
+</html>

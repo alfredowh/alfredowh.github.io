@@ -30,8 +30,12 @@ Collect these from the user's request. Ask only if the repo location is missing.
    - Link: GitHub URL from `git remote get-url origin` (convert SSH to HTTPS).
    - Image: a diagram from `docs/images/` or the README, if present.
 2. **Copy the image** (if used) to `assets/images/projects/<slug>/`. The slug is the repo name in lowercase with dashes.
-3. **Write the card** in the existing card markup (`<div class="card">` with `card-thumb`,
-   `card-body`, `card-links`), placed first in `.project-grid` on `index.html` and `projects.html`.
+3. **Write the entry on both pages.** On `projects.html`, a card in the existing markup
+   (`<div class="card">` with `card-thumb`, `card-body`, `card-links`), placed first in `.project-grid`.
+   On `index.html`, a `<li class="mini">` row in "More projects": thumbnail, title, one or two
+   sentences, links. The three `.flagship` entries change only when the user asks.
+   Use a short silent clip (`<video class="clip">`, see `scripts/build_clips.py`) when there is footage,
+   and add `<span class="sim-tag">Simulation</span>` to simulated footage.
    - Title: `<Name>: <subtitle from README>`.
    - Text: the main concept in 1–2 sentences. No results unless the user asked and they come from logged runs.
    - Stack line: `<p class="stack"><strong>Stack:</strong> ...</p>`.
@@ -50,4 +54,5 @@ Collect these from the user's request. Ask only if the repo location is missing.
 - Keep the card short: one screen of text at most.
 - Do not add results, numbers or claims that are not in the repo or the user's wishes.
 - Use relative paths for local assets (no leading slash), and `target="_blank" rel="noopener"` for external links.
-- Keep the same card in `index.html` and `projects.html`, so the two pages stay in sync.
+- Keep `index.html` and `projects.html` in sync: the same projects, facts and links.
+- A project page starts with a `<dl class="rrl">` box: My role, Result, Limits.

@@ -1,0 +1,201 @@
+{
+ "push_s": 0.2,
+ "command_m_s": 0.5,
+ "recover_s": 5,
+ "seed": 1,
+ "mass_kg": 32.1,
+ "results": [
+  {
+   "direction": "from behind",
+   "force_N": 50,
+   "stood": 20,
+   "trials": 20
+  },
+  {
+   "direction": "from behind",
+   "force_N": 100,
+   "stood": 20,
+   "trials": 20
+  },
+  {
+   "direction": "from behind",
+   "force_N": 150,
+   "stood": 20,
+   "trials": 20
+  },
+  {
+   "direction": "from behind",
+   "force_N": 200,
+   "stood": 4,
+   "trials": 20
+  },
+  {
+   "direction": "from behind",
+   "force_N": 250,
+   "stood": 0,
+   "trials": 20
+  },
+  {
+   "direction": "from behind",
+   "force_N": 300,
+   "stood": 0,
+   "trials": 20
+  },
+  {
+   "direction": "from behind",
+   "force_N": 350,
+   "stood": 0,
+   "trials": 20
+  },
+  {
+   "direction": "from behind",
+   "force_N": 400,
+   "stood": 0,
+   "trials": 20
+  },
+  {
+   "direction": "from the front",
+   "force_N": 50,
+   "stood": 20,
+   "trials": 20
+  },
+  {
+   "direction": "from the front",
+   "force_N": 100,
+   "stood": 20,
+   "trials": 20
+  },
+  {
+   "direction": "from the front",
+   "force_N": 150,
+   "stood": 20,
+   "trials": 20
+  },
+  {
+   "direction": "from the front",
+   "force_N": 200,
+   "stood": 20,
+   "trials": 20
+  },
+  {
+   "direction": "from the front",
+   "force_N": 250,
+   "stood": 5,
+   "trials": 20
+  },
+  {
+   "direction": "from the front",
+   "force_N": 300,
+   "stood": 0,
+   "trials": 20
+  },
+  {
+   "direction": "from the front",
+   "force_N": 350,
+   "stood": 0,
+   "trials": 20
+  },
+  {
+   "direction": "from the front",
+   "force_N": 400,
+   "stood": 0,
+   "trials": 20
+  },
+  {
+   "direction": "from its right",
+   "force_N": 50,
+   "stood": 20,
+   "trials": 20
+  },
+  {
+   "direction": "from its right",
+   "force_N": 100,
+   "stood": 20,
+   "trials": 20
+  },
+  {
+   "direction": "from its right",
+   "force_N": 150,
+   "stood": 10,
+   "trials": 20
+  },
+  {
+   "direction": "from its right",
+   "force_N": 200,
+   "stood": 8,
+   "trials": 20
+  },
+  {
+   "direction": "from its right",
+   "force_N": 250,
+   "stood": 5,
+   "trials": 20
+  },
+  {
+   "direction": "from its right",
+   "force_N": 300,
+   "stood": 1,
+   "trials": 20
+  },
+  {
+   "direction": "from its right",
+   "force_N": 350,
+   "stood": 0,
+   "trials": 20
+  },
+  {
+   "direction": "from its right",
+   "force_N": 400,
+   "stood": 0,
+   "trials": 20
+  },
+  {
+   "direction": "from its left",
+   "force_N": 50,
+   "stood": 20,
+   "trials": 20
+  },
+  {
+   "direction": "from its left",
+   "force_N": 100,
+   "stood": 17,
+   "trials": 20
+  },
+  {
+   "direction": "from its left",
+   "force_N": 150,
+   "stood": 11,
+   "trials": 20
+  },
+  {
+   "direction": "from its left",
+   "force_N": 200,
+   "stood": 11,
+   "trials": 20
+  },
+  {
+   "direction": "from its left",
+   "force_N": 250,
+   "stood": 3,
+   "trials": 20
+  },
+  {
+   "direction": "from its left",
+   "force_N": 300,
+   "stood": 1,
+   "trials": 20
+  },
+  {
+   "direction": "from its left",
+   "force_N": 350,
+   "stood": 0,
+   "trials": 20
+  },
+  {
+   "direction": "from its left",
+   "force_N": 400,
+   "stood": 0,
+   "trials": 20
+  }
+ ]
+}

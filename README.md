@@ -5,12 +5,17 @@ via GitHub Pages once pushed to a repo named `alfredowh.github.io`.
 
 ## Structure
 
-- `index.html` — home page (hero, skills, featured projects, experience)
+- `index.html` — home page: one-line introduction with the G1 push demo, three main projects,
+  a compact list of the others, skills
 - `projects.html` — full project grid
-- `projects/*.html` — one page per project, each with **Images**,
-  **Evaluation**, and **Notes** placeholder sections to fill in
+- `projects/*.html` — one page per project; each starts with a **My role / Result / Limits** box
+  (`<dl class="rrl">`)
 - `css/style.css` — shared styles (light/dark mode via `prefers-color-scheme`)
-- `js/main.js` — mobile nav toggle
+- `js/main.js` — mobile nav toggle, card clips that play only while visible, loader of the G1 demo
+- `js/g1/` — the G1 push demo: `sim.js` (physics and policy, no DOM), `demo.js` (3D view, controls)
+- `js/vendor/` — MuJoCo 4.1.0 (Apache-2.0) and a tree-shaken three.js 0.187.0 (MIT)
+- `assets/g1/` — the demo's model, policy weights, WebAssembly and measured push results
+- `assets/clips/` — short silent loops for the cards (`<name>.mp4` with a `<name>.jpg` poster)
 - `assets/images/projects/<slug>/` — drop screenshots/plots here per project
 - `assets/cv/` — drop an exported CV PDF here (linked from the hero "Download CV" button)
 
@@ -23,10 +28,17 @@ via GitHub Pages once pushed to a repo named `alfredowh.github.io`.
 - Add a LinkedIn URL (currently marked `<!-- TODO -->` in `index.html`)
 - Drop a CV PDF into `assets/cv/`
 
+## Regenerating clips and the G1 demo
+
+| What | Command |
+|---|---|
+| Card clips | `python scripts/build_clips.py` (needs ffmpeg) |
+| G1 model and policy | see the docstring of `scripts/export_g1_demo.py` (needs a checkout of `unitree_rl_gym`) |
+| Push results | `node scripts/measure_g1_push.mjs`, then update the table in `projects/g1-push.html` |
+
 ## Local preview
 
-Open `index.html` directly in a browser, or serve it locally for routing
-closer to how GitHub Pages serves it:
+Serve the folder; the G1 demo does not start from a file opened directly:
 
 ```
 python -m http.server

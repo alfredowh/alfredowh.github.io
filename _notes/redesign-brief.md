@@ -1,6 +1,6 @@
 # Portfolio redesign brief
 
-Status: brainstorming. Nothing on the site has been changed yet. Discuss the design before building.
+Status: built in December 2026 with the defaults below (see "Decisions"). Kept as the record of why.
 
 Note: this repo is public. Keep confidential results and private notes out of this file.
 
@@ -41,7 +41,15 @@ Existing files were found by name only and have not been watched, so check each 
 | Gaussian splat | Short camera orbit | `gaussian-splat-scan/scene_orbit.gif`, `bowl_plate_orbit.gif` | Convert to MP4 |
 | Sim2real thesis | No footage. Diagrams only | | |
 
-## Open questions
+## Decisions
+
+- Flagships: thesis, GRAFT, G1 (Botville and the push test).
+- Thesis: method and diagrams only, no numbers.
+- G1: watch and push, on the first screen and on `projects/g1-push.html`. Driving is left to Botville.
+- Clips: cut by `scripts/build_clips.py`. The Botville clips show neither walking nor a push,
+  so the G1 clip was recorded from the new demo.
+
+## Open questions (as they were before building)
 
 - Thesis: `projects/sim2real-vla.html` says results are deliberately not shown. A later idea was to show numbers and diagrams. Confirm with Schaeffler before adding any number or result chart, including in this repo.
 - G1 interaction: watch a policy, push the robot, or drive it? Suggested start: watch and push.
