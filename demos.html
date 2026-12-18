@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demos — Alfredo Wijaya Hardjoprawiro</title>
+<meta name="description" content="Things to try or watch: push a simulated G1 humanoid, play Botville, explore a Gaussian splat scan.">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="container">
+    <a class="brand" href="index.html">Alfredo W. H.</a>
+    <button class="nav-toggle" aria-label="Toggle navigation">☰</button>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="projects.html">Projects</a></li>
+      <li><a href="demos.html" class="active">Demos</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+<div class="container">
+  <header class="hero--page">
+    <h1>Demos</h1>
+    <p class="tagline">Things you can try or watch, in one place. All of them run in simulation.</p>
+  </header>
+</div>
+
+<section id="g1">
+  <div class="container">
+    <h2>Push the G1</h2>
+    <div class="demo-block">
+      <div>
+        <div data-g1>
+          <div class="g1-stage">
+            <video class="clip" muted loop playsinline preload="none" poster="assets/clips/g1-push.jpg" src="assets/clips/g1-push.mp4" aria-label="A simulated Unitree G1 walks, is pushed from the side and keeps its balance"></video>
+            <p class="g1-error" hidden>The simulation could not start in this browser.</p>
+            <button class="play" type="button" hidden>▶ Push the robot</button>
+          </div>
+        </div>
+        <p class="g1-note">Runs live in your browser (loads 3 MB): a simulated Unitree G1, balanced by Unitree's pretrained walking policy.</p>
+      </div>
+      <div>
+        <h3>How hard can you push it?</h3>
+        <p>It stays up in <strong>77 of 80</strong> trials at 100 N and in <strong>0 of 80</strong> at 350 N.</p>
+        <p><a href="projects/g1-push.html">How the push test works</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="botville">
+  <div class="container">
+    <h2>Botville</h2>
+    <div class="demo-block">
+      <a class="media" href="https://alfredowh.github.io/botville/" tabindex="-1"><video class="clip" muted loop playsinline preload="none" poster="assets/clips/botville.jpg" src="assets/clips/botville.mp4" aria-label="A G1 humanoid clears the table in a simulated home while two residents watch TV"></video><span class="sim-tag">Simulation</span></a>
+      <div>
+        <h3>A humanoid you can play with</h3>
+        <p>A life sim where a Unitree G1 keeps a home running. Its skills are measured in physics, and you can take over its hand.</p>
+        <p><a class="btn primary" href="https://alfredowh.github.io/botville/">Play Botville</a> <a class="btn" href="projects/botville.html">About Botville</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="splat">
+  <div class="container">
+    <h2>Gaussian splat scan</h2>
+    <div class="demo-block">
+      <a class="media" href="projects/gaussian-splat-scan.html" tabindex="-1"><video class="clip" muted loop playsinline preload="none" poster="assets/clips/gaussian-splat.jpg" src="assets/clips/gaussian-splat.mp4" aria-label="Camera orbit around a 3D Gaussian-splat model of a table with a bowl and a plate"></video></a>
+      <div>
+        <h3>A real table as a metric 3D scene</h3>
+        <p>Made from a phone video. The plate measures <strong>26 cm</strong> in the model, against 25.5 cm with a ruler.</p>
+        <p><a href="projects/gaussian-splat-scan.html">Details</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>Alfredo Wijaya Hardjoprawiro — M.Sc. Artificial Intelligence, TH Ingolstadt</p>
+    <div class="links">
+      <a href="mailto:alh7017@thi.de">alh7017@thi.de</a>
+      <a href="mailto:alfredowijaya@gmail.com">alfredowijaya@gmail.com</a>
+      <a href="https://github.com/alfredowh" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/alfredo-wh" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://alfredowh.github.io" target="_blank" rel="noopener">alfredowh.github.io</a>
+    </div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>

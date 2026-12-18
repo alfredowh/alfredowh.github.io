@@ -5,12 +5,17 @@ via GitHub Pages once pushed to a repo named `alfredowh.github.io`.
 
 ## Structure
 
-- `index.html` — home page: one-line introduction with the G1 push demo, three main projects,
-  a compact list of the others, skills
-- `projects.html` — full project grid
+- `index.html` — home page: the Botville game on top (loads on tap on phones; full-screen icon opens
+  `/botville/`), headline card, three-step overview, three main projects, the G1 push demo, a compact
+  list of the others, skills
+- `projects.html` — full project grid with filters (`data-cat` on each card, `data-filters` on the bar)
+- `demos.html` — G1 push test, Botville and the splat scan in one place
+- `about.html` — short introduction, what I do, skills (the work experience timeline stays hidden)
 - `projects/*.html` — one page per project; each starts with a **My role / Result / Limits** box
   (`<dl class="rrl">`)
-- `css/style.css` — shared styles (light/dark mode via `prefers-color-scheme`)
+- `css/style.css` — shared styles (light/dark mode via `prefers-color-scheme`). The block at the end
+  ("Redesign") sets the current look and overrides the rules above it. System fonts only, no font services
+- `_mockups/` — design mockups, not part of the site
 - `js/main.js` — mobile nav toggle, card clips that play only while visible, loader of the G1 demo
 - `js/g1/` — the G1 push demo: `sim.js` (physics and policy, no DOM), `demo.js` (3D view, controls)
 - `js/vendor/` — MuJoCo 4.1.0 (Apache-2.0) and a tree-shaken three.js 0.187.0 (MIT)

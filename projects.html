@@ -11,27 +11,37 @@
 
 <nav class="site-nav">
   <div class="container">
-    <a class="brand" href="index.html">Personal Homepage</a>
+    <a class="brand" href="index.html">Alfredo W. H.</a>
     <button class="nav-toggle" aria-label="Toggle navigation">☰</button>
     <ul>
       <li><a href="index.html">Home</a></li>
       <li><a href="projects.html" class="active">Projects</a></li>
+      <li><a href="demos.html">Demos</a></li>
+      <li><a href="about.html">About</a></li>
       <!-- <li><a href="index.html#experience">Experience</a></li> -->
     </ul>
   </div>
 </nav>
 
-<header class="hero">
-  <div class="container">
+<main>
+<div class="container">
+  <header class="hero--page">
     <h1>Projects</h1>
     <p class="tagline">Projects during studies, job experiences and personal interests.</p>
-  </div>
-</header>
+    <div class="filters" data-filters role="group" aria-label="Filter projects">
+      <button class="pill" type="button" data-filter="all" aria-pressed="true">All</button>
+      <button class="pill" type="button" data-filter="robot" aria-pressed="false">Robot learning</button>
+      <button class="pill" type="button" data-filter="vision" aria-pressed="false">Computer vision</button>
+      <button class="pill" type="button" data-filter="ml" aria-pressed="false">ML and data</button>
+      <button class="pill" type="button" data-filter="eng" aria-pressed="false">Engineering</button>
+    </div>
+  </header>
+</div>
 
 <section>
   <div class="container">
     <div class="project-grid">
-      <div class="card">
+      <div class="card" data-cat="robot">
         <div class="card-thumb"><a href="projects/sim2real-vla.html"><img src="assets/images/projects/sim2real-vla/thumb.svg" alt="Stage 1 trains a base VLA policy from simulation; Stage 2 improves it in a deploy, evaluate, correct, update loop"></a></div>
         <div class="card-body">
           <p class="badge-row"><strong>M.Sc. thesis</strong> <span class="badge">Ongoing</span></p>
@@ -46,7 +56,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-cat="robot">
         <div class="card-thumb"><a href="projects/graft.html"><video class="clip" muted loop playsinline preload="none" poster="assets/clips/graft.jpg" src="assets/clips/graft.mp4" aria-label="A G1 humanoid fails on an unexpected box, tries a recovery in a digital twin, then succeeds"></video><span class="sim-tag">Simulation</span></a></div>
         <div class="card-body">
           <p class="badge-row"><strong>Personal project</strong></p>
@@ -60,7 +70,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-cat="robot">
         <div class="card-thumb"><a href="projects/botville.html"><video class="clip" muted loop playsinline preload="none" poster="assets/clips/botville.jpg" src="assets/clips/botville.mp4" aria-label="A G1 humanoid clears the table in a simulated home while two residents watch TV"></video><span class="sim-tag">Simulation</span></a></div>
         <div class="card-body">
           <p class="badge-row"><strong>Personal project</strong></p>
@@ -75,7 +85,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-cat="robot">
         <div class="card-thumb"><a href="projects/g1-push.html"><video class="clip" muted loop playsinline preload="none" poster="assets/clips/g1-push.jpg" src="assets/clips/g1-push.mp4" aria-label="A simulated Unitree G1 walks, is pushed from the side and keeps its balance"></video><span class="sim-tag">Simulation</span></a></div>
         <div class="card-body">
           <p class="badge-row"><strong>Personal project</strong></p>
@@ -88,7 +98,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-cat="robot">
         <div class="card-thumb"><a href="projects/ants.html"><video class="clip" muted loop playsinline preload="none" poster="assets/clips/ants.jpg" src="assets/clips/ants.mp4" aria-label="A simulated robot arm puts a bowl on a plate with a generated program"></video><span class="sim-tag">Simulation</span></a></div>
         <div class="card-body">
           <p class="badge-row"><span class="badge">Meta Global AI Hackathon</span> <span class="badge">Submitted</span></p>
@@ -103,7 +113,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-cat="robot">
         <div class="card-thumb"><a href="projects/hurobo.html"><video class="clip" muted loop playsinline preload="none" poster="assets/clips/hurobo.jpg" src="assets/clips/hurobo.mp4" aria-label="A human hand puts a bowl on a plate, beside a simulated robot arm repeating it"></video></a></div>
         <div class="card-body">
           <h3><a href="projects/hurobo.html">hurobo: From Phone Video of a Human Hand to a Robot Policy</a></h3>
@@ -117,7 +127,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-cat="vision">
         <div class="card-thumb"><a href="projects/gaussian-splat-scan.html"><video class="clip" muted loop playsinline preload="none" poster="assets/clips/gaussian-splat.jpg" src="assets/clips/gaussian-splat.mp4" aria-label="Camera orbit around a 3D Gaussian-splat model of a table with a bowl and a plate"></video></a></div>
         <div class="card-body">
           <h3><a href="projects/gaussian-splat-scan.html">Phone Video to a Metric Photoreal 3D Scene using Gaussian Splatting</a></h3>
@@ -130,7 +140,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-cat="ml">
         <div class="card-thumb"><a href="projects/model-compression.html"><img src="assets/images/projects/model-compression/pruning-granularity.png" alt="Model Compression"></a></div>
         <div class="card-body">
           <h3><a href="projects/model-compression.html">Model Compression: Pruning & Knowledge Distillation</a></h3>
@@ -143,7 +153,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-cat="vision">
         <div class="card-thumb"><a href="projects/simulation-data-generation.html"><img src="assets/images/projects/simulation-data-generation/gazebo_bbox.png" alt="Gazebo scene with object detection bounding boxes"></a></div>
         <div class="card-body">
           <h3><a href="projects/simulation-data-generation.html">Generation of Simulation Datasets for Object Detection Evaluation</a></h3>
@@ -158,7 +168,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-cat="vision">
         <div class="card-thumb"><a href="projects/object-detection.html"><img src="assets/images/projects/object-detection/yolov7.png" alt="YOLOv7 model architecture"></a></div>
         <div class="card-body">
           <h3><a href="projects/object-detection.html">Object Detection for Mobile Robots</a></h3>
@@ -170,7 +180,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-cat="ml">
         <div class="card-thumb"><a href="projects/bus-prediction.html"><img src="assets/images/projects/bus-prediction/convlstm.png" alt="ConvLSTM model architecture"></a></div>
         <div class="card-body">
           <h3><a href="projects/bus-prediction.html">Bus Travel &amp; Arrival Time Prediction (ConvLSTM)</a></h3>
@@ -182,7 +192,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-cat="vision">
         <div class="card-thumb"><a href="projects/beer-classification.html"><img src="assets/images/projects/beer-classification/beer.png" alt="Beer classifications"></a></div>
         <div class="card-body">
           <h3><a href="projects/beer-classification.html">Beer Brand Classification using Deep Learning</a></h3>
@@ -196,7 +206,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-cat="eng">
         <div class="card-thumb"><a href="projects/cad-piston-conrod.html"><img src="assets/images/projects/cad-piston-conrod/exploded-assembly.png" alt="Exploded view of piston and connecting rod assembly"></a></div>
         <div class="card-body">
           <h3><a href="projects/cad-piston-conrod.html">Kolben &amp; Pleuel — Piston and Connecting Rod (CAD)</a></h3>
@@ -211,6 +221,8 @@
     </div>
   </div>
 </section>
+
+</main>
 
 <footer class="site-footer">
   <div class="container">

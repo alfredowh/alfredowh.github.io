@@ -12,43 +12,66 @@
 
 <nav class="site-nav">
   <div class="container">
-    <a class="brand" href="index.html">Personal Homepage</a>
+    <a class="brand" href="index.html">Alfredo W. H.</a>
     <button class="nav-toggle" aria-label="Toggle navigation">☰</button>
     <ul>
       <li><a href="index.html" class="active">Home</a></li>
       <li><a href="projects.html">Projects</a></li>
+      <li><a href="demos.html">Demos</a></li>
+      <li><a href="about.html">About</a></li>
       <!-- <li><a href="#experience">Experience</a></li> -->
     </ul>
   </div>
 </nav>
 
-<header class="hero">
-  <div class="container hero-grid">
-    <div>
-      <h1>Alfredo Wijaya Hardjoprawiro</h1>
-      <p class="lead">I teach robots new skills, and work on what happens when they fail.</p>
-      <p class="tagline">
-        Master's student in Artificial Intelligence at TH Ingolstadt, working on robot learning,
-        vision-language-action policies and simulation.
-      </p>
-      <div class="links">
-        <a class="btn primary" href="#flagships">See the projects</a>
-        <a class="btn" href="https://github.com/alfredowh" target="_blank" rel="noopener">GitHub</a>
-        <a class="btn" href="https://www.linkedin.com/in/alfredo-wh" target="_blank" rel="noopener">LinkedIn</a>
-      </div>
+<main>
+<div class="container">
+  <h1 class="strip"><strong>Alfredo Wijaya Hardjoprawiro</strong> · I teach robots new skills</h1>
+
+  <div class="game" id="botville-game" data-game>
+    <div class="game-bar">
+      <span>Botville · live game</span>
+      <a class="full" href="https://alfredowh.github.io/botville/" title="Open Botville full screen" aria-label="Open Botville full screen">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+      </a>
     </div>
-    <div>
-      <div data-g1>
-        <div class="g1-stage">
-          <video class="clip" muted loop playsinline preload="none" poster="assets/clips/g1-push.jpg" src="assets/clips/g1-push.mp4" aria-label="A simulated Unitree G1 walks, is pushed from the side and keeps its balance"></video>
-          <p class="g1-error" hidden>The simulation could not start in this browser.</p>
-          <button class="play" type="button" hidden>▶ Push the robot</button>
-        </div>
-      </div>
-      <p class="g1-note">Runs live in your browser (loads 3 MB): a simulated Unitree G1, balanced by Unitree's pretrained walking policy. <a href="projects/g1-push.html">How hard can you push it?</a></p>
+    <iframe data-src="https://alfredowh.github.io/botville/" title="Botville, a playable life sim with a Unitree G1" allow="fullscreen; gamepad" loading="lazy"></iframe>
+    <button class="game-play" type="button" style="background-image:url(assets/clips/botville.jpg)"><span>▶ Play Botville</span></button>
+  </div>
+  <noscript><p class="g1-note"><a href="https://alfredowh.github.io/botville/">Play Botville</a> (needs JavaScript).</p></noscript>
+
+  <header class="hero-card">
+    <h2 class="hero-title">And I work on what happens when they fail.</h2>
+    <p class="tagline">Master's student in Artificial Intelligence at TH Ingolstadt, working on robot learning,
+      vision-language-action policies and simulation.</p>
+    <ul class="pills" aria-label="Topics">
+      <li class="pill">Robot learning</li><li class="pill">Vision-language-action</li><li class="pill">Simulation</li>
+    </ul>
+    <div class="links">
+      <a class="btn primary" href="#flagships">See the projects</a>
+      <a class="btn" href="demos.html">Demos</a>
+      <a class="btn" href="https://github.com/alfredowh" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn" href="https://www.linkedin.com/in/alfredo-wh" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </header>
+</div>
+
+<section id="fit">
+  <div class="container">
+    <h2>How my work fits together</h2>
+    <div class="steps">
+      <a class="step" href="projects/hurobo.html"><span class="tag-mono">Step 1 · Capture</span>
+        <span class="media"><video class="clip" muted loop playsinline preload="none" poster="assets/clips/hurobo.jpg" src="assets/clips/hurobo.mp4" aria-label="A human hand puts a bowl on a plate, beside a simulated robot arm repeating it"></video></span>
+        <h3>Phone video to data</h3><p>hurobo and the Gaussian splat scan turn phone video into robot demonstrations and metric 3D scenes.</p></a>
+      <a class="step" href="projects/ants.html"><span class="tag-mono">Step 2 · Train</span>
+        <span class="media"><video class="clip" muted loop playsinline preload="none" poster="assets/clips/ants.jpg" src="assets/clips/ants.mp4" aria-label="A simulated robot arm puts a bowl on a plate with a generated program"></video></span>
+        <h3>Policies and programs</h3><p>The thesis recipe for VLA policies, and ANTS, which writes a robot program from one video.</p></a>
+      <a class="step" href="projects/graft.html"><span class="tag-mono">Step 3 · Recover</span>
+        <span class="media"><video class="clip" muted loop playsinline preload="none" poster="assets/clips/graft.jpg" src="assets/clips/graft.mp4" aria-label="A G1 humanoid fails on an unexpected box, tries a recovery in a digital twin, then succeeds"></video></span>
+        <h3>Handle failure</h3><p>GRAFT writes its own recoveries and rehearses them in a digital twin first.</p></a>
     </div>
   </div>
-</header>
+</section>
 
 <section id="flagships">
   <div class="container">
@@ -103,6 +126,29 @@
         </div>
       </div>
     </article>
+  </div>
+</section>
+
+<section id="try">
+  <div class="container">
+    <h2>Try it yourself</h2>
+    <div class="try">
+      <div>
+        <div data-g1>
+          <div class="g1-stage">
+            <video class="clip" muted loop playsinline preload="none" poster="assets/clips/g1-push.jpg" src="assets/clips/g1-push.mp4" aria-label="A simulated Unitree G1 walks, is pushed from the side and keeps its balance"></video>
+            <p class="g1-error" hidden>The simulation could not start in this browser.</p>
+            <button class="play" type="button" hidden>▶ Push the robot</button>
+          </div>
+        </div>
+        <p class="g1-note">Runs live in your browser (loads 3 MB): a simulated Unitree G1, balanced by Unitree's pretrained walking policy.</p>
+      </div>
+      <div>
+        <h3>How hard can you push a G1?</h3>
+        <p class="big">77/80</p>
+        <p>trials it stays up at 100 N, and 0 of 80 at 350 N, in simulation. <a href="projects/g1-push.html">See the push test</a> or <a href="demos.html">more demos</a>.</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -234,6 +280,8 @@
   </div>
 </section>
 -->
+
+</main>
 
 <footer class="site-footer">
   <div class="container">

@@ -8,7 +8,37 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   playClipsInView();
   document.querySelectorAll("[data-g1]").forEach(setUpG1);
+  document.querySelectorAll("[data-game]").forEach(setUpGame);
+  document.querySelectorAll("[data-filters]").forEach(setUpFilters);
 });
+
+/** The embedded game loads at once on a desktop; on a phone only after a tap. */
+function setUpGame(root) {
+  const frame = root.querySelector("iframe");
+  const load = () => { if (!frame.src) frame.src = frame.dataset.src; };
+  if (matchMedia("(max-width: 720px), (pointer: coarse)").matches) {
+    root.classList.add("touch");
+    root.querySelector(".game-play").addEventListener("click", () => {
+      load();
+      root.classList.add("playing");
+    });
+  } else {
+    load();
+  }
+}
+
+/** Project filters: buttons with data-filter show the cards with a matching data-cat. */
+function setUpFilters(bar) {
+  const items = document.querySelectorAll("[data-cat]");
+  bar.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-filter]");
+    if (!button) return;
+    bar.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+    items.forEach((item) => {
+      item.hidden = button.dataset.filter !== "all" && !item.dataset.cat.split(" ").includes(button.dataset.filter);
+    });
+  });
+}
 
 /** Silent card clips load and play only while they are on screen. */
 function playClipsInView() {
