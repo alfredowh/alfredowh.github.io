@@ -9,22 +9,67 @@ document.addEventListener("DOMContentLoaded", () => {
   playClipsInView();
   document.querySelectorAll("[data-g1]").forEach(setUpG1);
   document.querySelectorAll("[data-game]").forEach(setUpGame);
+  document.querySelectorAll("[data-demos]").forEach(setUpDemos);
   document.querySelectorAll("[data-filters]").forEach(setUpFilters);
 });
 
-/** The embedded game loads at once on a desktop; on a phone only after a tap. */
+/** Botville: a short clip until the visitor asks for the game, which then replaces it. */
 function setUpGame(root) {
   const frame = root.querySelector("iframe");
-  const load = () => { if (!frame.src) frame.src = frame.dataset.src; };
-  if (matchMedia("(max-width: 720px), (pointer: coarse)").matches) {
-    root.classList.add("touch");
-    root.querySelector(".game-play").addEventListener("click", () => {
-      load();
-      root.classList.add("playing");
-    });
-  } else {
-    load();
-  }
+  root.querySelector(".play").addEventListener("click", () => {
+    frame.src = frame.dataset.src;
+    frame.hidden = false;
+    root.classList.add("playing");
+    root.querySelector(".g1-stage").remove();
+  });
+}
+
+/**
+ * Demo view: tabs that take turns every 3 seconds. Pointing at the view or focusing it
+ * pauses the turns; choosing a tab or starting a demo ends them, so nobody loses a game.
+ */
+function setUpDemos(root) {
+  const tabs = [...root.querySelectorAll("[role=tab]")];
+  const full = root.querySelector(".full");
+  const show = (tab) => {
+    for (const t of tabs) {
+      t.setAttribute("aria-selected", String(t === tab));
+      t.tabIndex = t === tab ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = t !== tab;
+    }
+    full.href = tab.dataset.full;
+  };
+  const current = () => tabs.findIndex((t) => t.getAttribute("aria-selected") === "true");
+  const step = (by) => {
+    const tab = tabs[(current() + by + tabs.length) % tabs.length];
+    show(tab);
+    return tab;
+  };
+
+  let timer = 0;
+  let hovered = false;
+  const stop = () => {
+    clearInterval(timer);
+    root.classList.remove("rotating");
+  };
+  tabs.forEach((tab) => tab.addEventListener("click", () => show(tab)));
+  root.querySelector("[role=tablist]").addEventListener("keydown", (event) => {
+    const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (by) { stop(); step(by).focus(); }
+  });
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  root.addEventListener("pointerenter", (event) => { hovered = event.pointerType === "mouse"; });
+  root.addEventListener("pointerleave", () => { hovered = false; });
+  root.addEventListener("click", stop);
+  // Clicks inside the game stay in its frame; the page only sees that it loses the focus.
+  window.addEventListener("blur", () => {
+    if (hovered && root.contains(document.activeElement)) stop();
+  });
+  root.classList.add("rotating");
+  timer = setInterval(() => {
+    if (!hovered && !document.hidden && !root.querySelector(":focus-visible")) step(1);
+  }, 3000);
 }
 
 /** Project filters: buttons with data-filter show the cards with a matching data-cat. */
