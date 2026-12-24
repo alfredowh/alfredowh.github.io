@@ -17,6 +17,7 @@ via GitHub Pages once pushed to a repo named `alfredowh.github.io`.
   ("Redesign") sets the current look and overrides the rules above it. System fonts only, no font services
 - `_mockups/` — design mockups, not part of the site
 - `js/main.js` — mobile nav toggle, card clips that play only while visible, loader of the G1 demo
+- `js/framework.js` — home page: physical AI framework map and loop (projects and their parts are listed at the top)
 - `js/g1/` — the G1 push demo: `sim.js` (physics and policy, no DOM), `demo.js` (3D view, controls)
 - `js/vendor/` — MuJoCo 4.1.0 (Apache-2.0) and a tree-shaken three.js 0.187.0 (MIT)
 - `assets/g1/` — the demo's model, policy weights, WebAssembly and measured push results
