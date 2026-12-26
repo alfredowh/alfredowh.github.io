@@ -1,7 +1,7 @@
 /**
  * Home page: the physical AI framework map and its loop.
  * The loop walks through eight stops; each stop lights up one project on the map.
- * Pointing at a project or a part pauses it, choosing a project stops it.
+ * Pointing at a project or a part pauses it, choosing one stops it; the loop then shows its steps.
  */
 {
   const STOP_MS = 3400;
@@ -62,6 +62,10 @@
     ["Operator", "botville", "op", 0.865],
     ["Learn from the failure", "thesis", "vla", 1],
   ];
+
+  // The stop of the loop that each part of the map belongs to.
+  const STOP_OF = { scene: 0, r2s: 1, prompt: 2, data: 2, code: 2, vla: 2, sim: 3, adv: 3, eval: 3, policy: 3, bt: 4, mon: 5, op: 6 };
+  const mainStop = (project) => STOPS.findIndex((s) => s[1] === project);
 
   const has = (list, item) => list.split(" ").includes(item);
   const projectsWith = (key, item) => Object.keys(PROJECTS).filter((p) => has(PROJECTS[p][key], item)).join(" ");
@@ -133,6 +137,9 @@
     let playing = !calm;
     let held = false; // the mouse is on the map or the project buttons
     let visible = false;
+    let at = STOPS[0][3]; // where the dot is on the curve
+    let target = at; // where it slides to while the loop is not playing
+    let rest = () => showStop(stop); // what to show again after a hover
 
     const playClip = () => {
       const video = $(".fw-info video");
@@ -150,8 +157,23 @@
       });
     };
 
-    const showProject = (key, part) => {
-      light((el) => has(el.dataset.projects, key), part);
+    // Fill one stop of the loop, outline the others that are covered too, and name it.
+    const showOnLoop = (i, parts) => {
+      const covered = parts.split(" ").map((part) => STOP_OF[part]);
+      const dot = i === STOPS.length - 1 ? 3 : i;
+      root.querySelectorAll(".fw-stop").forEach((el) => {
+        const n = Number(el.dataset.stop);
+        el.classList.toggle("on", n === dot);
+        el.classList.toggle("covered", covered.includes(n));
+      });
+      $(".fw-caption").textContent = STOPS[i][0];
+      target = STOPS[i][3];
+      if (calm && !playing) move(target);
+    };
+
+    const showProject = (key, i = mainStop(key)) => {
+      light((el) => has(el.dataset.projects, key), STOPS[i][2]);
+      showOnLoop(i, PROJECTS[key].parts);
       root.querySelectorAll("[data-project]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.project === key)));
       if (key === shown) return;
       shown = key;
@@ -163,10 +185,12 @@
     const showPart = (part) => {
       const users = root.querySelector(`[data-part="${part}"]`).dataset.projects;
       light((el) => el.dataset.part === part);
+      showOnLoop(STOP_OF[part], part);
       root.querySelectorAll("[data-project]").forEach((b) => b.setAttribute("aria-pressed", String(has(users, b.dataset.project))));
     };
 
     const move = (t) => {
+      at = t;
       const [x, y] = point(t);
       $(".fw-dot").setAttribute("cx", x);
       $(".fw-dot").setAttribute("cy", y);
@@ -175,18 +199,33 @@
 
     const showStop = (i) => {
       stop = i;
-      const [label, project, part] = STOPS[i];
-      const dot = i === STOPS.length - 1 ? 3 : i;
-      root.querySelectorAll(".fw-stop").forEach((el) => el.classList.toggle("on", Number(el.dataset.stop) === dot));
-      $(".fw-caption").textContent = label;
-      showProject(project, part);
+      showProject(STOPS[i][1], i);
+    };
+
+    // Stop the loop on a choice; the play button goes on from there.
+    const choose = (i, show) => {
+      stop = i;
+      clock = i * STOP_MS;
+      rest = show;
+      setPlaying(false);
+      show();
+    };
+
+    // On a phone the map is wider than the screen: bring the lit part into view.
+    const scrollToPart = (part) => {
+      const map = $(".fw-map");
+      const [, , x, , w] = PARTS[part];
+      const left = ((x + w / 2) / 2000) * map.scrollWidth - map.clientWidth / 2;
+      map.scrollTo({ left, behavior: calm ? "auto" : "smooth" });
     };
 
     const setPlaying = (on) => {
       playing = on;
       button.textContent = on ? "❚❚" : "▶";
       button.setAttribute("aria-label", on ? "Pause the loop" : "Play the loop");
-      if (on) showStop(stop);
+      if (!on) return;
+      rest = () => showStop(stop);
+      rest();
     };
 
     button.addEventListener("click", () => { held = false; setPlaying(!playing); });
@@ -195,16 +234,20 @@
       const project = event.target.closest("[data-project]");
       const part = event.target.closest("[data-part]");
       const stopEl = event.target.closest("[data-stop]");
-      if (project) { setPlaying(false); showProject(project.dataset.project); }
-      else if (part) { setPlaying(false); showPart(part.dataset.part); }
-      else if (stopEl) {
-        setPlaying(false);
-        clock = Number(stopEl.dataset.stop) * STOP_MS;
-        showStop(Number(stopEl.dataset.stop));
-        move(STOPS[stop][3]);
+      if (project) {
+        const key = project.dataset.project;
+        choose(mainStop(key), () => showProject(key));
+        scrollToPart(STOPS[stop][2]);
+      } else if (part) {
+        const key = part.dataset.part;
+        choose(STOP_OF[key], () => showPart(key));
+      } else if (stopEl) {
+        const i = Number(stopEl.dataset.stop);
+        choose(i, () => showStop(i));
+        scrollToPart(STOPS[i][2]);
       }
     });
-    // A mouse previews on hover; leaving goes back to the project shown before.
+    // A mouse previews on hover; leaving goes back to what was shown before.
     for (const area of [$(".fw-pick"), $(".fw-map")]) {
       area.addEventListener("pointerover", (event) => {
         if (event.pointerType !== "mouse") return;
@@ -213,12 +256,11 @@
         held = true;
         if (project) showProject(project.dataset.project);
         else if (part) showPart(part.dataset.part);
-        else showProject(shown);
+        else rest();
       });
       area.addEventListener("pointerleave", () => {
         held = false;
-        if (playing) showStop(stop);
-        else showProject(shown);
+        rest();
       });
     }
 
@@ -236,6 +278,8 @@
         const q = Math.max(0, (turn % 1 - 0.65) / 0.35); // rest at the stop, then ease to the next
         const t = from + (to - from) * q * q * (3 - 2 * q);
         move(t > 1 ? t - 1 : t);
+      } else if (visible && Math.abs(target - at) > 0.0005) {
+        move(calm ? target : at + (target - at) * Math.min(1, dt / 130));
       }
       requestAnimationFrame(frame);
     };
@@ -247,8 +291,7 @@
     showStop(0);
     move(STOPS[0][3]);
     setPlaying(playing);
-    if (calm) button.hidden = true;
-    else requestAnimationFrame(frame);
+    requestAnimationFrame(frame); // with reduced motion the loop waits for the play button
   }
 
   document.querySelectorAll("[data-framework]").forEach(setUpFramework);

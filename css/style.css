@@ -1060,6 +1060,7 @@ main > .container:first-child { padding-bottom: 0.5rem; }
 .fw-trail { fill: none; stroke: var(--gold); stroke-width: 16; stroke-linecap: round; }
 .fw-stop { cursor: pointer; }
 .fw-stop circle { fill: var(--card-bg); stroke: var(--fw-line); stroke-width: 5; }
+.fw-stop.covered circle { stroke: var(--gold); stroke-width: 9; }
 .fw-stop.on circle { fill: var(--gold); stroke: var(--gold); }
 .fw-dot { fill: var(--text); pointer-events: none; }
 .fw-foot { display: flex; gap: 0.6rem; align-items: center; justify-content: center; margin-top: 0.4rem; font-size: 0.9rem; }
