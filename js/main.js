@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (toggle && menu) {
     toggle.addEventListener("click", () => menu.classList.toggle("open"));
   }
-  playClipsInView();
+  playVideosInView();
   document.querySelectorAll("[data-g1]").forEach(setUpG1);
   document.querySelectorAll("[data-game]").forEach(setUpGame);
   document.querySelectorAll("[data-demos]").forEach(setUpDemos);
@@ -85,20 +85,39 @@ function setUpFilters(bar) {
   });
 }
 
-/** Silent card clips load and play only while they are on screen. */
-function playClipsInView() {
-  const clips = document.querySelectorAll("video.clip");
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    clips.forEach((clip) => { clip.controls = true; });
-    return;
-  }
+/**
+ * Every video plays, muted, while it is on screen. Browsers only start muted videos by
+ * themselves; those with controls can be unmuted. One that a visitor pauses stays paused.
+ * The framework section (framework.js) runs its own clip.
+ */
+function playVideosInView() {
+  const videos = [...document.querySelectorAll("video")].filter((v) => !v.closest("[data-framework]"));
+  const inView = new Set();
+  const pausedByVisitor = new Set();
   const observer = new IntersectionObserver((entries) => {
     for (const { target, isIntersecting } of entries) {
-      if (isIntersecting) target.play().catch(() => {}); // a blocked autoplay leaves the poster
-      else target.pause();
+      if (isIntersecting) {
+        inView.add(target);
+        if (!pausedByVisitor.has(target) && !target.ended) target.play().catch(() => {}); // a blocked autoplay leaves the poster
+      } else {
+        inView.delete(target);
+        target.pause();
+      }
     }
   }, { threshold: 0.25 });
-  clips.forEach((clip) => observer.observe(clip));
+  // People who asked for less motion need a way to stop the clips.
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  for (const video of videos) {
+    video.muted = true;
+    video.playsInline = true;
+    if (calm) video.controls = true;
+    video.addEventListener("pause", () => {
+      const shown = inView.has(video) && video.clientWidth && !document.hidden; // not a closed tab
+      if (shown && !video.ended) pausedByVisitor.add(video);
+    });
+    video.addEventListener("play", () => pausedByVisitor.delete(video));
+    observer.observe(video);
+  }
 }
 
 /** The G1 demo: a short clip until the visitor asks for the live simulation. */

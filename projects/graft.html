@@ -156,7 +156,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.slot').forEach(s => {
     const show = s.dataset.k === b.dataset.v; s.hidden = !show;
-    const v = s.querySelector('video'); if (!show) v.pause(); else if (s.dataset.k === 'voice') v.play();
+    const v = s.querySelector('video'); if (!show) v.pause(); else if (s.dataset.k === 'voice') { v.muted = false; v.play(); }
   });
 }));
 </script>

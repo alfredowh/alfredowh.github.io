@@ -118,13 +118,14 @@
     <g font-size="50" font-weight="700" text-anchor="middle"><text class="fw-dev-t" x="262" y="267">Develop</text><text class="fw-dep-t" x="738" y="267">Deploy</text></g>
     ${STOPS.map(stopSvg).join("")}<circle class="fw-dot" r="20"/></svg>`;
 
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   const mediaHtml = (p) => p.clip
-    ? `<video muted loop playsinline preload="metadata" poster="assets/clips/${p.clip}.jpg" src="assets/clips/${p.clip}.mp4" aria-label="${p.name} clip"></video>`
+    ? `<video muted loop playsinline ${calm ? "controls " : ""}preload="metadata" poster="assets/clips/${p.clip}.jpg" src="assets/clips/${p.clip}.mp4" aria-label="${p.name} clip"></video>`
     : `<img src="${p.image}" alt="Two-stage recipe: a base policy from simulation, then an improvement loop">`;
 
   function setUpFramework(root) {
     const $ = (s) => root.querySelector(s);
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     $(".fw-map").innerHTML = mapSvg();
     $(".fw-loop").innerHTML = loopSvg();
     $(".fw-pick").innerHTML = Object.entries(PROJECTS)
@@ -143,7 +144,7 @@
 
     const playClip = () => {
       const video = $(".fw-info video");
-      if (!video || calm) return;
+      if (!video) return;
       if (visible) video.play().catch(() => {}); // a blocked autoplay leaves the poster
       else video.pause();
     };
