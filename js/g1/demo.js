@@ -1,7 +1,9 @@
-// The G1 push demo on the page: draws the simulation of sim.js and turns clicks into pushes.
+// The G1 demo on the page: draws the simulation and turns clicks into pushes. Two walkers:
+// Unitree's policy (sim.js), and my own that carries a box (carry.js, loaded when chosen).
 // Loaded only when a visitor presses the play button (see js/main.js).
 import * as THREE from "../vendor/three.js";
 import loadMujoco from "../vendor/mujoco.js";
+import { G1CarrySim, MAX_BOX_KG } from "./carry.js";
 import { G1Sim } from "./sim.js";
 
 const ASSETS = new URL("../../assets/g1/", import.meta.url);
@@ -9,6 +11,7 @@ const CLICK_PX = 6; // a pointer that moves less than this is a click, not a cam
 const JUDGE_S = 4; // simulated seconds after a push before it counts as survived
 const LIGHT = 0xd9dde3;
 const DARK = 0x2c3038;
+const CARTON = 0xb98a56;
 
 async function get(name) {
   const response = await fetch(new URL(name, ASSETS));
@@ -16,17 +19,26 @@ async function get(name) {
   return response;
 }
 
-async function loadSim() {
-  const [wasm, xml, meta, buffer] = await Promise.all([
-    get("mujoco.wasm.gz").then((r) =>
-      new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(),
-    ),
-    get("scene.xml").then((r) => r.text()),
-    get("g1.json").then((r) => r.json()),
-    get("g1.bin").then((r) => r.arrayBuffer()),
+async function loadPhysics() {
+  const packed = await get("mujoco.wasm.gz");
+  const wasm = new Response(packed.body.pipeThrough(new DecompressionStream("gzip")));
+  return loadMujoco({ wasmBinary: await wasm.arrayBuffer() });
+}
+
+const WALKERS = {
+  push: { Sim: G1Sim, scene: "scene.xml", name: "g1" },
+  carry: { Sim: G1CarrySim, scene: "carry.xml", name: "carry" },
+};
+
+async function loadSim(physics, walker) {
+  const { Sim, scene, name } = WALKERS[walker];
+  const [mj, xml, meta, buffer] = await Promise.all([
+    physics,
+    get(scene).then((r) => r.text()),
+    get(`${name}.json`).then((r) => r.json()),
+    get(`${name}.bin`).then((r) => r.arrayBuffer()),
   ]);
-  const mj = await loadMujoco({ wasmBinary: wasm });
-  return new G1Sim(mj, xml, meta, buffer);
+  return new Sim(mj, xml, meta, buffer);
 }
 
 /** Geometry of one MuJoCo mesh, with normals smoothed except across sharp edges. */
@@ -67,6 +79,34 @@ function meshGeometry(model, id) {
   return geometry;
 }
 
+/** A box with these half sizes. The bundled three.js leaves out its own BoxGeometry. */
+function boxGeometry(half) {
+  const position = [];
+  const normal = [];
+  for (let axis = 0; axis < 3; axis++) {
+    for (const side of [1, -1]) {
+      const corner = (u, v) => {
+        const p = [0, 0, 0];
+        p[axis] = side * half[axis];
+        p[(axis + 1) % 3] = u * half[(axis + 1) % 3];
+        p[(axis + 2) % 3] = v * side * half[(axis + 2) % 3]; // keeps every face pointing outwards
+        return p;
+      };
+      const [a, b, c, d] = [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)];
+      const n = [0, 0, 0];
+      n[axis] = side;
+      for (const point of [a, b, c, a, c, d]) {
+        position.push(...point);
+        normal.push(...n);
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(position), 3));
+  geometry.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(normal), 3));
+  return geometry;
+}
+
 function floorTexture() {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 256;
@@ -85,7 +125,6 @@ function floorTexture() {
 
 class View {
   constructor(canvas, sim) {
-    this.sim = sim;
     this.canvas = canvas;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -124,18 +163,44 @@ class View {
     this.arrow.add(this.shaft, head);
     this.arrow.visible = false;
     this.scene.add(this.arrow);
-    this.buildRobot();
+    this.show(sim);
     new ResizeObserver(() => this.resize()).observe(canvas.parentElement);
     this.resize();
   }
 
+  /** Draw this simulation from now on. The bodies of each one are built once. */
+  show(sim) {
+    if (this.robot) this.scene.remove(this.robot);
+    this.sim = sim;
+    if (!sim.drawn) {
+      this.buildRobot();
+      sim.drawn = { robot: this.robot, parts: this.parts };
+    }
+    Object.assign(this, sim.drawn);
+    this.scene.add(this.robot);
+    this.arrowFor = 0;
+  }
+
   buildRobot() {
     const { model } = this.sim;
+    const boxType = this.sim.mj.mjtGeom.mjGEOM_BOX.value;
     const geometries = new Map();
     this.robot = new THREE.Group();
     this.parts = [];
     for (let g = 0; g < model.ngeom; g++) {
-      if (model.geom_group[g] !== 1) continue; // group 1: the visual meshes
+      if (model.geom_group[g] !== 1) continue; // group 1: what a visitor sees
+      if (model.geom_type[g] === boxType) {
+        const [x, y, z] = model.geom_size.slice(g * 3, g * 3 + 3);
+        const box = new THREE.Mesh(
+          boxGeometry([x, y, z]),
+          new THREE.MeshStandardMaterial({ color: CARTON, roughness: 0.85 }),
+        );
+        box.castShadow = box.receiveShadow = true;
+        box.matrixAutoUpdate = false;
+        this.robot.add(box);
+        this.parts.push({ g, part: box });
+        continue;
+      }
       const id = model.geom_dataid[g];
       if (!geometries.has(id)) geometries.set(id, meshGeometry(model, id));
       const dark = model.geom_rgba[g * 4] < 0.5;
@@ -148,7 +213,6 @@ class View {
       this.robot.add(part);
       this.parts.push({ g, part });
     }
-    this.scene.add(this.robot);
   }
 
   resize() {
@@ -221,16 +285,26 @@ class View {
   }
 }
 
+const PUSH_LABEL = "Simulated Unitree G1 walking. Click it to push it, drag to look around.";
+const CARRY_LABEL = "Simulated Unitree G1 walking with a box on its chest. Click it to push it, drag to look around.";
+
 /** Replace the content of `root` with the demo: the 3D view and its controls (css: .g1-*). */
 export async function mount(root) {
-  const sim = await loadSim();
+  const physics = loadPhysics();
+  let sim = await loadSim(physics, "push");
+  const sims = { push: sim };
   root.innerHTML = `
     <div class="g1-stage">
-      <canvas aria-label="Simulated Unitree G1 walking. Click it to push it, drag to look around."></canvas>
+      <canvas aria-label="${PUSH_LABEL}"></canvas>
       <p class="g1-status" role="status"></p>
     </div>
     <div class="g1-controls">
-      <label>Push <input type="range" min="50" max="400" step="10" value="120" aria-label="Push force in newtons"> <output>120 N</output></label>
+      <div class="g1-walkers" role="group" aria-label="Walking policy">
+        <button type="button" data-walker="push" aria-pressed="true">Unitree's policy</button>
+        <button type="button" data-walker="carry" aria-pressed="false">My policy, with a box</button>
+      </div>
+      <label data-box hidden>Box <input type="range" min="0" max="${MAX_BOX_KG}" step="0.5" value="4" aria-label="Weight of the box in kilograms"> <output>4 kg</output></label>
+      <label data-force>Push <input type="range" min="50" max="400" step="10" value="120" aria-label="Push force in newtons"> <output>120 N</output></label>
       <button type="button" data-push="left">Left</button>
       <button type="button" data-push="right">Right</button>
       <button type="button" data-push="front">Forward</button>
@@ -239,10 +313,12 @@ export async function mount(root) {
     </div>`;
   const canvas = root.querySelector("canvas");
   const status = root.querySelector(".g1-status");
-  const slider = root.querySelector("input");
-  const output = root.querySelector("output");
+  const slider = root.querySelector("[data-force] input");
+  const output = root.querySelector("[data-force] output");
+  const boxLabel = root.querySelector("[data-box]");
+  const boxSlider = boxLabel.querySelector("input");
   const view = new View(canvas, sim);
-  const score = { stood: 0, pushes: 0 };
+  let score = { stood: 0, pushes: 0 };
   let pending = null; // the push being judged: { force, at }
   let fellAt = null;
 
@@ -257,7 +333,8 @@ export async function mount(root) {
     view.centre.set(0, 0, view.centre.z);
     pending = null;
     fellAt = null;
-    say(score.pushes ? `${tally()}. Click the robot to push it again.` : "Click the robot to push it. Drag to look around.");
+    const hint = sim.setBox ? "Change the weight, or click the robot to push it." : "Click the robot to push it. Drag to look around.";
+    say(score.pushes ? `${tally()}. Click the robot to push it again.` : hint);
   };
   const push = (angle) => {
     if (sim.fallen || pending) return;
@@ -271,6 +348,37 @@ export async function mount(root) {
   slider.addEventListener("input", () => {
     output.textContent = `${slider.value} N`;
   });
+  boxSlider.addEventListener("input", () => {
+    boxLabel.querySelector("output").textContent = `${boxSlider.value} kg`;
+    sim.setBox?.(Number(boxSlider.value));
+  });
+  const walkers = [...root.querySelectorAll("[data-walker]")];
+  let chosen = "push";
+  const choose = async (walker) => {
+    if (walker === chosen) return;
+    chosen = walker;
+    if (!sims[walker]) say("Loading my policy…");
+    try {
+      sims[walker] ??= await loadSim(physics, walker);
+      if (walker !== chosen) return; // the visitor switched back while it was loading
+      view.show(sims[walker]);
+    } catch (error) {
+      console.error(error);
+      view.show(sim);
+      chosen = sim.setBox ? "carry" : "push";
+      say("My policy could not be loaded.", "bad");
+      return;
+    }
+    sim = sims[walker];
+    sim.setBox?.(Number(boxSlider.value));
+    boxLabel.hidden = !sim.setBox;
+    for (const b of walkers) b.setAttribute("aria-pressed", String(b.dataset.walker === walker));
+    canvas.setAttribute("aria-label", sim.setBox ? CARRY_LABEL : PUSH_LABEL);
+    score = { stood: 0, pushes: 0 };
+    owed = 0;
+    reset();
+  };
+  for (const button of walkers) button.addEventListener("click", () => choose(button.dataset.walker));
   const turn = { front: 0, left: Math.PI / 2, back: Math.PI, right: -Math.PI / 2 };
   for (const button of root.querySelectorAll("[data-push]")) {
     button.addEventListener("click", () => push(sim.yaw + turn[button.dataset.push]));
@@ -336,5 +444,5 @@ export async function mount(root) {
   };
   reset();
   requestAnimationFrame(frame);
-  return { sim, view, push };
+  return { get sim() { return sim; }, view, push, choose };
 }

@@ -1,0 +1,140 @@
+// The Unitree G1 carrying a box, balanced by my own policy. Same interface as G1Sim in sim.js,
+// and also no DOM, so scripts/measure_g1_carry.mjs measures what a visitor plays with.
+//
+// The control loop copies hmnd's acceptance test (hmnd_locomotion/acceptance): the motors'
+// position control runs inside MuJoCo at 500 Hz, the policy at 50 Hz. It reads the last five
+// steps of what the robot can feel. The weight of the box is not among them.
+import { FALL_Z, PUSH_S, loadModel } from "./sim.js";
+
+export const MAX_BOX_KG = 10;
+const EMPTY_KG = 0.001; // MuJoCo needs a positive mass
+
+/** Decode float16 weights. */
+function halfFloats(buffer, at, n) {
+  const half = new Uint16Array(buffer, at, n);
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const h = half[i];
+    const exponent = (h >> 10) & 31;
+    const fraction = h & 1023;
+    const size = exponent ? 2 ** (exponent - 15) * (1 + fraction / 1024) : (fraction / 1024) * 2 ** -14;
+    out[i] = h & 0x8000 ? -size : size;
+  }
+  return out;
+}
+
+export class G1CarrySim {
+  constructor(mj, xml, meta, buffer) {
+    this.mj = mj;
+    this.cfg = meta.config;
+    this.model = loadModel(mj, xml, meta, buffer);
+    this.data = new mj.MjData(this.model);
+    this.scratch = new mj.MjData(this.model); // mj_setConst overwrites the state it is given
+    this.layers = meta.net.map(({ shape, weight, bias }) => ({
+      weight: halfFloats(buffer, weight, shape[0] * shape[1]),
+      bias: new Float32Array(buffer, bias, shape[0]),
+    }));
+    const body = mj.mjtObj.mjOBJ_BODY.value;
+    this.torso = mj.mj_name2id(this.model, body, "torso_link");
+    this.box = mj.mj_name2id(this.model, body, "box");
+    this.unitInertia = Array.from(this.model.body_inertia.slice(this.box * 3, this.box * 3 + 3)); // of 1 kg
+    this.command = [0.5, 0, 0]; // forward m/s, sideways m/s, turn rad/s
+    this.setBox(4);
+    this.reset();
+  }
+
+  /** Change the weight of the box, also while walking. The policy is not told. */
+  setBox(kg) {
+    this.boxKg = kg;
+    const mass = Math.max(kg, EMPTY_KG);
+    this.model.body_mass[this.box] = mass;
+    for (let i = 0; i < 3; i++) this.model.body_inertia[this.box * 3 + i] = mass * this.unitInertia[i];
+    this.mj.mj_setConst(this.model, this.scratch);
+  }
+
+  /** Stand the robot up again. `noise` is added to the 29 joint angles (radians). */
+  reset(noise = null) {
+    this.mj.mj_resetData(this.model, this.data);
+    const { qpos, ctrl } = this.data;
+    qpos[2] = this.cfg.start_height;
+    this.cfg.default_angles.forEach((q, i) => {
+      qpos[7 + i] = q + (noise ? noise[i] : 0);
+      ctrl[i] = q;
+    });
+    this.action = new Float32Array(29);
+    this.history = null;
+    this.steps = 0;
+    this.pushLeft = 0;
+    this.force = [0, 0];
+    this.fallen = false;
+    this.mj.mj_forward(this.model, this.data);
+  }
+
+  get time() {
+    return this.steps * this.cfg.simulation_dt;
+  }
+
+  /** Heading of the pelvis in the world (radians). */
+  get yaw() {
+    const q = this.data.qpos;
+    return Math.atan2(2 * (q[3] * q[6] + q[4] * q[5]), 1 - 2 * (q[5] * q[5] + q[6] * q[6]));
+  }
+
+  /** Push the upper body with (fx, fy) newtons, world frame, for PUSH_S seconds. */
+  push(fx, fy) {
+    this.force = [fx, fy];
+    this.pushLeft = Math.round(PUSH_S / this.cfg.simulation_dt);
+  }
+
+  get pushing() {
+    return this.pushLeft > 0;
+  }
+
+  /** One physics step (2 ms); every tenth one first runs the policy. */
+  step() {
+    const { data } = this;
+    if (this.steps % this.cfg.control_decimation === 0) this.control();
+    const on = this.pushLeft > 0;
+    data.xfrc_applied[this.torso * 6] = on ? this.force[0] : 0;
+    data.xfrc_applied[this.torso * 6 + 1] = on ? this.force[1] : 0;
+    if (on) this.pushLeft--;
+    this.mj.mj_step(this.model, data);
+    this.steps++;
+    if (data.qpos[2] < FALL_Z) this.fallen = true;
+  }
+
+  /** Six signals, each with its last five values, oldest first. */
+  observe() {
+    const q = this.data.qpos;
+    const v = this.data.qvel;
+    const [w, x, y, z] = [q[3], q[4], q[5], q[6]];
+    const now = [
+      [v[3], v[4], v[5]],
+      [-2 * (x * z - w * y), -2 * (y * z + w * x), 2 * (x * x + y * y) - 1],
+      this.cfg.default_angles.map((d, i) => q[7 + i] - d),
+      this.cfg.default_angles.map((_, i) => v[6 + i]),
+      Array.from(this.action),
+      this.command,
+    ];
+    if (!this.history) this.history = now.map((s) => Array(this.cfg.history).fill([...s]));
+    else this.history.forEach((past, i) => { past.shift(); past.push([...now[i]]); });
+    return Float32Array.from(this.history.flat(2));
+  }
+
+  control() {
+    let x = this.observe();
+    this.layers.forEach(({ weight, bias }, n) => {
+      const out = new Float32Array(bias.length);
+      for (let r = 0; r < out.length; r++) {
+        let s = bias[r];
+        const row = r * x.length;
+        for (let k = 0; k < x.length; k++) s += weight[row + k] * x[k];
+        out[r] = n === this.layers.length - 1 || s > 0 ? s : Math.expm1(s); // ELU between layers
+      }
+      x = out;
+    });
+    this.action = x;
+    const { ctrl } = this.data;
+    this.cfg.default_angles.forEach((q, i) => { ctrl[i] = q + this.cfg.action_scale[i] * x[i]; });
+  }
+}

@@ -1,0 +1,116 @@
+{
+ "seconds": 10,
+ "trials": 20,
+ "seed": 1,
+ "box_forward_m": 0.3,
+ "results": [
+  {
+   "speed_m_s": 0.4,
+   "box_kg": 0,
+   "stood": 20,
+   "passed": 20
+  },
+  {
+   "speed_m_s": 0.4,
+   "box_kg": 2,
+   "stood": 20,
+   "passed": 20
+  },
+  {
+   "speed_m_s": 0.4,
+   "box_kg": 4,
+   "stood": 20,
+   "passed": 20
+  },
+  {
+   "speed_m_s": 0.4,
+   "box_kg": 6,
+   "stood": 20,
+   "passed": 20
+  },
+  {
+   "speed_m_s": 0.4,
+   "box_kg": 8,
+   "stood": 20,
+   "passed": 20
+  },
+  {
+   "speed_m_s": 0.4,
+   "box_kg": 10,
+   "stood": 20,
+   "passed": 20
+  },
+  {
+   "speed_m_s": 0.6,
+   "box_kg": 0,
+   "stood": 20,
+   "passed": 20
+  },
+  {
+   "speed_m_s": 0.6,
+   "box_kg": 2,
+   "stood": 20,
+   "passed": 20
+  },
+  {
+   "speed_m_s": 0.6,
+   "box_kg": 4,
+   "stood": 20,
+   "passed": 20
+  },
+  {
+   "speed_m_s": 0.6,
+   "box_kg": 6,
+   "stood": 20,
+   "passed": 20
+  },
+  {
+   "speed_m_s": 0.6,
+   "box_kg": 8,
+   "stood": 20,
+   "passed": 20
+  },
+  {
+   "speed_m_s": 0.6,
+   "box_kg": 10,
+   "stood": 20,
+   "passed": 20
+  },
+  {
+   "speed_m_s": 0.8,
+   "box_kg": 0,
+   "stood": 20,
+   "passed": 20
+  },
+  {
+   "speed_m_s": 0.8,
+   "box_kg": 2,
+   "stood": 20,
+   "passed": 20
+  },
+  {
+   "speed_m_s": 0.8,
+   "box_kg": 4,
+   "stood": 20,
+   "passed": 20
+  },
+  {
+   "speed_m_s": 0.8,
+   "box_kg": 6,
+   "stood": 20,
+   "passed": 20
+  },
+  {
+   "speed_m_s": 0.8,
+   "box_kg": 8,
+   "stood": 20,
+   "passed": 20
+  },
+  {
+   "speed_m_s": 0.8,
+   "box_kg": 10,
+   "stood": 20,
+   "passed": 20
+  }
+ ]
+}

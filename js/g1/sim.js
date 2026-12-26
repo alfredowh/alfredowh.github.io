@@ -77,6 +77,15 @@ function toStl(mesh, buffer) {
   return new Uint8Array(out.buffer);
 }
 
+/** Build the MuJoCo model from the scene and the quantised meshes. */
+export function loadModel(mj, xml, meta, buffer) {
+  const vfs = new mj.MjVFS();
+  for (const mesh of meta.meshes) vfs.addBuffer(mesh.file, toStl(mesh, buffer));
+  const model = mj.MjModel.from_xml_string(xml, vfs);
+  vfs.delete();
+  return model;
+}
+
 export class G1Sim {
   /**
    * @param mj     the loaded MuJoCo module
@@ -87,10 +96,7 @@ export class G1Sim {
   constructor(mj, xml, meta, buffer) {
     this.mj = mj;
     this.cfg = meta.config;
-    const vfs = new mj.MjVFS();
-    for (const mesh of meta.meshes) vfs.addBuffer(mesh.file, toStl(mesh, buffer));
-    this.model = mj.MjModel.from_xml_string(xml, vfs);
-    vfs.delete();
+    this.model = loadModel(mj, xml, meta, buffer);
     this.data = new mj.MjData(this.model);
     this.policy = new Policy(meta.weights, buffer);
     this.command = [0.5, 0, 0]; // forward m/s, sideways m/s, turn rad/s

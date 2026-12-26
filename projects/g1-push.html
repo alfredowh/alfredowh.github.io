@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../css/style.css">
 <link rel="stylesheet" href="../css/compact.css">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
-<meta name="description" content="Push a simulated Unitree G1 and see whether it keeps its balance. MuJoCo physics and the walking policy run live in the browser.">
+<meta name="description" content="Push a simulated Unitree G1, or let it carry a box, and see whether it keeps its balance. MuJoCo physics and the walking policies run live in the browser.">
 <style>
   .demo { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
   .heat { border-collapse: separate; border-spacing: 2px; width: 100%; min-width: 34rem; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
@@ -45,9 +45,9 @@
       <li class="tag">three.js</li>
     </ul>
     <dl class="rrl">
-      <div><dt>My role</dt><dd>I ported the simulation and the policy to the browser and measured the push limits. The walking policy itself is Unitree's pretrained one.</dd></div>
-      <div><dt>Result</dt><dd>It stays up in 77 of 80 trials at 100 N and in 0 of 80 at 350 N. The port walks the same path as the Python original.</dd></div>
-      <div><dt>Limits</dt><dd>Simulation only. The arms and waist are fixed, the floor is flat, and I trained nothing.</dd></div>
+      <div><dt>My role</dt><dd>I ported the simulation to the browser and measured the limits. The push test uses Unitree's pretrained policy. I trained the one that carries a box.</dd></div>
+      <div><dt>Result</dt><dd>Unitree's policy stays up in 77 of 80 trials at 100 N and in 0 of 80 at 350 N. Mine carries a box of up to 10 kg on its chest without being told the weight.</dd></div>
+      <div><dt>Limits</dt><dd>Simulation only, on a flat floor. The box is fixed to the chest: the arms do not hold it yet.</dd></div>
     </dl>
   </div>
 </header>
@@ -68,9 +68,10 @@
       <ol class="steps">
         <li><strong>Click the robot</strong> to push it away from you, or use the direction buttons.</li>
         <li><strong>Set the force</strong> with the slider. Each push lasts 0.2 s.</li>
+        <li><strong>Switch to my policy</strong> to give the robot a box, and change its weight while it walks.</li>
         <li><strong>Drag</strong> to look around. If the robot falls, it stands up again after three seconds.</li>
       </ol>
-      <p class="g1-note">The simulation loads 3 MB and runs on your device. The robot weighs 32 kg here, so a 100 N push for 0.2 s changes
+      <p class="g1-note">The simulation loads 3 MB and runs on your device; my policy adds 1.5 MB. The robot weighs 32 kg in the push test, so a 100 N push for 0.2 s changes
         its speed by about 0.6 m/s.</p>
     </div>
   </div>
@@ -79,7 +80,7 @@
 <section>
   <div class="container">
     <h2>How hard can you push it?</h2>
-    <p>Trials out of 20 in which the robot stays up while it walks at 0.5 m/s.</p>
+    <p>With Unitree's policy. Trials out of 20 in which the robot stays up while it walks at 0.5 m/s.</p>
     <div class="table-wrap">
       <table class="heat">
         <thead>
@@ -101,16 +102,44 @@
   </div>
 </section>
 
+<section id="carry">
+  <div class="container">
+    <h2>How heavy a box can it carry?</h2>
+    <p>Trials out of 20 in which the robot stays up for 10 s and keeps within 30% of the commanded 0.6 m/s.</p>
+    <div class="table-wrap">
+      <table class="heat">
+        <thead>
+          <tr><th scope="col" style="text-align:left">Box</th><th scope="col">0 kg</th><th scope="col">2 kg</th><th scope="col">4 kg</th><th scope="col">6 kg</th><th scope="col">8 kg</th><th scope="col">10 kg</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">My policy</th><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:1">20</td></tr>
+          <tr><th scope="row">Unitree's policy</th><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:0">0</td><td style="--p:0">0</td><td style="--p:0">0</td><td style="--p:0">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The policy is not told the weight. It has to feel it, from the last 0.1 s of joint angles, tilt and motion.
+      Unitree's 29-joint walking policy was probably never meant to carry, so this shows what the training adds.
+      Across 85 test conditions, including slippery floors, pushes and delays, it passed every one of 20 walks in 28 conditions, and mine in 75.</p>
+    <p class="g1-note">I trained it with reinforcement learning in <a href="https://github.com/mujocolab/mjlab" target="_blank" rel="noopener">mjlab</a>,
+      with boxes of 0 to 6 kg, so 8 and 10 kg are beyond its training. It is the better of two training runs. The box centre is 30 cm in front of the body.
+      The comparison comes from my Python test. With the code that runs on this page, my policy also passed all 360 walks
+      with 0 to 10 kg at 0.4, 0.6 and 0.8 m/s (<a href="../assets/g1/carry_results.json">raw results</a>).
+      It still walks too slowly at 0.2 m/s, and its joint commands are about twice as jerky as Unitree's.
+      Next step: holding the box with both hands.</p>
+  </div>
+</section>
+
 <section>
   <div class="container">
     <h2>How it works</h2>
     <ol class="steps">
       <li><strong>Physics.</strong> MuJoCo, compiled to WebAssembly, simulates the G1 at 500 steps per second.</li>
       <li><strong>Balance.</strong> Fifty times per second, Unitree's policy reads the joint angles, the tilt and the
-        walking command and sets targets for the 12 leg joints. It is a small recurrent network, so plain JavaScript runs it.</li>
+        walking command and sets targets for the 12 leg joints. Mine drives all 29 joints. Both are small networks, so plain JavaScript runs them.</li>
       <li><strong>Push.</strong> A click adds a horizontal force to the upper body. The policy is not told about it: it only
         feels the tilt and the motion that follow.</li>
-      <li><strong>Check.</strong> Over a 10 s walk, the browser version stays within 0.1 mm of the original Python and PyTorch setup.</li>
+      <li><strong>Check.</strong> Over a 10 s walk, the browser version of Unitree's policy stays within 0.1 mm of the
+        original Python and PyTorch setup, and mine within 2 cm of my Python test.</li>
     </ol>
     <p class="links">
       <a href="botville.html">Botville: the G1 in a home</a>
@@ -118,7 +147,8 @@
       <a href="https://github.com/alfredowh/alfredowh.github.io/tree/main/js/g1" target="_blank" rel="noopener">Code on GitHub</a>
     </p>
     <p class="g1-note">Robot model and walking policy: <a href="https://github.com/unitreerobotics/unitree_rl_gym" target="_blank" rel="noopener">unitree_rl_gym</a>
-      (<a href="../assets/g1/LICENSE-unitree.txt">BSD-3</a>). Not affiliated with Unitree.
+      (<a href="../assets/g1/LICENSE-unitree.txt">BSD-3</a>).
+      29-joint robot model: Unitree's, as prepared by mjlab. Not affiliated with Unitree.
       Physics: <a href="https://github.com/google-deepmind/mujoco" target="_blank" rel="noopener">MuJoCo</a> (Apache-2.0).</p>
   </div>
 </section>

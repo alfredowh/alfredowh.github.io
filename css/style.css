@@ -262,6 +262,22 @@ a:hover {
   cursor: pointer;
 }
 
+.g1-controls label[hidden] {
+  display: none;
+}
+
+.g1-walkers {
+  display: flex;
+  flex: 1 1 100%;
+  gap: 0.45rem;
+}
+
+.g1-controls [aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  font-weight: 600;
+}
+
 .g1-controls button:hover {
   border-color: var(--accent);
 }
