@@ -1,12 +1,16 @@
-// The Unitree G1 carrying a box, balanced by my own policy. Same interface as G1Sim in sim.js,
+// The Unitree G1 carrying a box in both hands, balanced by my own policy. Same interface as G1Sim in sim.js,
 // and also no DOM, so scripts/measure_g1_carry.mjs measures what a visitor plays with.
 //
 // The control loop copies hmnd's acceptance test (hmnd_locomotion/acceptance): the motors'
 // position control runs inside MuJoCo at 500 Hz, the policy at 50 Hz. It reads the last five
 // steps of what the robot can feel. The weight of the box is not among them.
+//
+// The policy learned with a box on its chest and never saw arms that hold something. So the arms
+// keep a fixed holding pose, the box is attached to both hands, and the policy is shown arms at rest.
 import { FALL_Z, PUSH_S, loadModel } from "./sim.js";
 
-export const MAX_BOX_KG = 10;
+export const MAX_BOX_KG = 5;
+const LEGS_AND_WAIST = 15; // joints 0 to 14; the arms follow
 const EMPTY_KG = 0.001; // MuJoCo needs a positive mass
 
 /** Decode float16 weights. */
@@ -39,7 +43,7 @@ export class G1CarrySim {
     this.box = mj.mj_name2id(this.model, body, "box");
     this.unitInertia = Array.from(this.model.body_inertia.slice(this.box * 3, this.box * 3 + 3)); // of 1 kg
     this.command = [0.5, 0, 0]; // forward m/s, sideways m/s, turn rad/s
-    this.setBox(4);
+    this.setBox(3);
     this.reset();
   }
 
@@ -52,14 +56,15 @@ export class G1CarrySim {
     this.mj.mj_setConst(this.model, this.scratch);
   }
 
-  /** Stand the robot up again. `noise` is added to the 29 joint angles (radians). */
+  /** Stand the robot up again. `noise` is added to the 15 leg and waist joint angles (radians). */
   reset(noise = null) {
     this.mj.mj_resetData(this.model, this.data);
     const { qpos, ctrl } = this.data;
     qpos[2] = this.cfg.start_height;
     this.cfg.default_angles.forEach((q, i) => {
-      qpos[7 + i] = q + (noise ? noise[i] : 0);
-      ctrl[i] = q;
+      const arm = this.cfg.arm_pose[i - LEGS_AND_WAIST];
+      ctrl[i] = arm ?? q;
+      qpos[7 + i] = arm ?? q + (noise ? noise[i] : 0);
     });
     this.action = new Float32Array(29);
     this.history = null;
@@ -111,8 +116,8 @@ export class G1CarrySim {
     const now = [
       [v[3], v[4], v[5]],
       [-2 * (x * z - w * y), -2 * (y * z + w * x), 2 * (x * x + y * y) - 1],
-      this.cfg.default_angles.map((d, i) => q[7 + i] - d),
-      this.cfg.default_angles.map((_, i) => v[6 + i]),
+      this.cfg.default_angles.map((d, i) => (i < LEGS_AND_WAIST ? q[7 + i] - d : 0)),
+      this.cfg.default_angles.map((_, i) => (i < LEGS_AND_WAIST ? v[6 + i] : 0)),
       Array.from(this.action),
       this.command,
     ];
@@ -135,6 +140,8 @@ export class G1CarrySim {
     });
     this.action = x;
     const { ctrl } = this.data;
-    this.cfg.default_angles.forEach((q, i) => { ctrl[i] = q + this.cfg.action_scale[i] * x[i]; });
+    for (let i = 0; i < LEGS_AND_WAIST; i++) {
+      ctrl[i] = this.cfg.default_angles[i] + this.cfg.action_scale[i] * x[i];
+    }
   }
 }

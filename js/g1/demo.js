@@ -286,24 +286,24 @@ class View {
 }
 
 const PUSH_LABEL = "Simulated Unitree G1 walking. Click it to push it, drag to look around.";
-const CARRY_LABEL = "Simulated Unitree G1 walking with a box on its chest. Click it to push it, drag to look around.";
+const CARRY_LABEL = "Simulated Unitree G1 walking with a box in its hands. Click it to push it, drag to look around.";
 
-/** Replace the content of `root` with the demo: the 3D view and its controls (css: .g1-*). */
-export async function mount(root) {
+/** Replace the content of `root` with the demo: the 3D view and its controls (css: .g1-*). `start` is the first walker. */
+export async function mount(root, start = "push") {
   const physics = loadPhysics();
-  let sim = await loadSim(physics, "push");
-  const sims = { push: sim };
+  let sim = await loadSim(physics, start);
+  const sims = { [start]: sim };
   root.innerHTML = `
     <div class="g1-stage">
-      <canvas aria-label="${PUSH_LABEL}"></canvas>
+      <canvas aria-label="${start === "carry" ? CARRY_LABEL : PUSH_LABEL}"></canvas>
       <p class="g1-status" role="status"></p>
     </div>
     <div class="g1-controls">
       <div class="g1-walkers" role="group" aria-label="Walking policy">
-        <button type="button" data-walker="push" aria-pressed="true">Unitree's policy</button>
-        <button type="button" data-walker="carry" aria-pressed="false">My policy, with a box</button>
+        <button type="button" data-walker="push" aria-pressed="${start === "push"}">Unitree's policy</button>
+        <button type="button" data-walker="carry" aria-pressed="${start === "carry"}">My policy, with a box</button>
       </div>
-      <label data-box hidden>Box <input type="range" min="0" max="${MAX_BOX_KG}" step="0.5" value="4" aria-label="Weight of the box in kilograms"> <output>4 kg</output></label>
+      <label data-box ${start === "carry" ? "" : "hidden"}>Box <input type="range" min="0" max="${MAX_BOX_KG}" step="0.5" value="3" aria-label="Weight of the box in kilograms"> <output>3 kg</output></label>
       <label data-force>Push <input type="range" min="50" max="400" step="10" value="120" aria-label="Push force in newtons"> <output>120 N</output></label>
       <button type="button" data-push="left">Left</button>
       <button type="button" data-push="right">Right</button>
@@ -353,11 +353,11 @@ export async function mount(root) {
     sim.setBox?.(Number(boxSlider.value));
   });
   const walkers = [...root.querySelectorAll("[data-walker]")];
-  let chosen = "push";
+  let chosen = start;
   const choose = async (walker) => {
     if (walker === chosen) return;
     chosen = walker;
-    if (!sims[walker]) say("Loading my policy…");
+    if (!sims[walker]) say("Loading the other policy…");
     try {
       sims[walker] ??= await loadSim(physics, walker);
       if (walker !== chosen) return; // the visitor switched back while it was loading
@@ -366,7 +366,7 @@ export async function mount(root) {
       console.error(error);
       view.show(sim);
       chosen = sim.setBox ? "carry" : "push";
-      say("My policy could not be loaded.", "bad");
+      say("The other policy could not be loaded.", "bad");
       return;
     }
     sim = sims[walker];

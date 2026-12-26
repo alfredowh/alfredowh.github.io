@@ -46,8 +46,8 @@
     </ul>
     <dl class="rrl">
       <div><dt>My role</dt><dd>I ported the simulation to the browser and measured the limits. The push test uses Unitree's pretrained policy. I trained the one that carries a box.</dd></div>
-      <div><dt>Result</dt><dd>Unitree's policy stays up in 77 of 80 trials at 100 N and in 0 of 80 at 350 N. Mine carries a box of up to 10 kg on its chest without being told the weight.</dd></div>
-      <div><dt>Limits</dt><dd>Simulation only, on a flat floor. The box is fixed to the chest: the arms do not hold it yet.</dd></div>
+      <div><dt>Result</dt><dd>Unitree's policy stays up in 77 of 80 trials at 100 N and in 0 of 80 at 350 N. Mine carries a box of up to 5 kg in its hands without being told the weight.</dd></div>
+      <div><dt>Limits</dt><dd>Simulation only, on a flat floor. The box is attached to the hands, so it cannot slip.</dd></div>
     </dl>
   </div>
 </header>
@@ -105,27 +105,40 @@
 <section id="carry">
   <div class="container">
     <h2>How heavy a box can it carry?</h2>
-    <p>Trials out of 20 in which the robot stays up for 10 s and keeps within 30% of the commanded 0.6 m/s.</p>
+    <p>The box is held in both hands. Trials out of 20 in which the robot stays up for 10 s and keeps within 30% of the commanded 0.6 m/s.</p>
     <div class="table-wrap">
       <table class="heat">
         <thead>
-          <tr><th scope="col" style="text-align:left">Box</th><th scope="col">0 kg</th><th scope="col">2 kg</th><th scope="col">4 kg</th><th scope="col">6 kg</th><th scope="col">8 kg</th><th scope="col">10 kg</th></tr>
+          <tr><th scope="col" style="text-align:left">Box</th><th scope="col">0 kg</th><th scope="col">1 kg</th><th scope="col">2 kg</th><th scope="col">3 kg</th><th scope="col">4 kg</th><th scope="col">5 kg</th></tr>
         </thead>
         <tbody>
           <tr><th scope="row">My policy</th><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:1">20</td></tr>
-          <tr><th scope="row">Unitree's policy</th><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:0">0</td><td style="--p:0">0</td><td style="--p:0">0</td><td style="--p:0">0</td></tr>
+          <tr><th scope="row">NVIDIA, GR00T-WholeBodyControl</th><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:1">20</td></tr>
+          <tr><th scope="row">FALCON</th><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:1">20</td></tr>
+          <tr><th scope="row">Unitree, unitree_rl_lab</th><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:0">0</td><td style="--p:0">0</td><td style="--p:0">0</td><td style="--p:0">0</td></tr>
         </tbody>
       </table>
     </div>
-    <p>The policy is not told the weight. It has to feel it, from the last 0.1 s of joint angles, tilt and motion.
-      Unitree's 29-joint walking policy was probably never meant to carry, so this shows what the training adds.
-      Across 85 test conditions, including slippery floors, pushes and delays, it passed every one of 20 walks in 28 conditions, and mine in 75.</p>
-    <p class="g1-note">I trained it with reinforcement learning in <a href="https://github.com/mujocolab/mjlab" target="_blank" rel="noopener">mjlab</a>,
-      with boxes of 0 to 6 kg, so 8 and 10 kg are beyond its training. It is the better of two training runs. The box centre is 30 cm in front of the body.
-      The comparison comes from my Python test. With the code that runs on this page, my policy also passed all 360 walks
-      with 0 to 10 kg at 0.4, 0.6 and 0.8 m/s (<a href="../assets/g1/carry_results.json">raw results</a>).
-      It still walks too slowly at 0.2 m/s, and its joint commands are about twice as jerky as Unitree's.
-      Next step: holding the box with both hands.</p>
+    <p>My policy is not told the weight. It has to feel it, from the last 0.1 s of leg and waist angles, tilt and motion.
+      Unitree's policy was probably never meant to carry. Two published policies, from NVIDIA and
+      from the FALCON project, carry these boxes as well as mine.</p>
+    <div class="table-wrap">
+      <table class="heat">
+        <thead>
+          <tr><th scope="col" style="text-align:left">All 44 conditions, 20 walks each</th><th scope="col">Mine</th><th scope="col">NVIDIA</th><th scope="col">FALCON</th><th scope="col">Unitree</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Conditions with every walk passed</th><td>38</td><td>38</td><td>28</td><td>6</td></tr>
+          <tr><th scope="row">Same, with friction as measured on real G1s</th><td>32</td><td>23</td><td>31</td><td>4</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="g1-note">The conditions vary weight, speed, box size, floor grip, pushes and delay. I trained my policy with reinforcement learning in
+      <a href="https://github.com/mujocolab/mjlab" target="_blank" rel="noopener">mjlab</a>, with a box of 0 to 6 kg fixed to the chest. It is the better of two training runs.
+      Here the arms keep a fixed holding pose, the box is attached to the hands so it cannot slip, and the policy moves only the legs and waist.
+      All policies were tested with the same arm pose, in my Python test. With the code that runs on this page, mine also passed all 360 walks with 0 to 5 kg at 0.4, 0.6 and
+      0.8 m/s (<a href="../assets/g1/carry_results.json">raw results</a>). It still walks too slowly at 0.2 m/s, and its joint commands are jerkier than those of the others.
+      Next step: a policy trained with the box in the hands.</p>
   </div>
 </section>
 
@@ -135,11 +148,11 @@
     <ol class="steps">
       <li><strong>Physics.</strong> MuJoCo, compiled to WebAssembly, simulates the G1 at 500 steps per second.</li>
       <li><strong>Balance.</strong> Fifty times per second, Unitree's policy reads the joint angles, the tilt and the
-        walking command and sets targets for the 12 leg joints. Mine drives all 29 joints. Both are small networks, so plain JavaScript runs them.</li>
+        walking command and sets targets for the 12 leg joints. Mine moves the legs and the waist, while the arms hold the box. Both are small networks, so plain JavaScript runs them.</li>
       <li><strong>Push.</strong> A click adds a horizontal force to the upper body. The policy is not told about it: it only
         feels the tilt and the motion that follow.</li>
       <li><strong>Check.</strong> Over a 10 s walk, the browser version of Unitree's policy stays within 0.1 mm of the
-        original Python and PyTorch setup, and mine within 2 cm of my Python test.</li>
+        original Python and PyTorch setup, and mine within 4 cm of my Python test.</li>
     </ol>
     <p class="links">
       <a href="botville.html">Botville: the G1 in a home</a>

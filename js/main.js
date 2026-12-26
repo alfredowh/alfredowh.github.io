@@ -130,7 +130,7 @@ function setUpG1(root) {
     button.textContent = "Loading the simulation…";
     try {
       const { mount } = await import(new URL("js/g1/demo.js", SITE));
-      await mount(root);
+      await mount(root, root.dataset.g1 || "push");
     } catch (error) {
       console.error(error);
       button.disabled = false;

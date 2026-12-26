@@ -2,9 +2,9 @@
 """Export the carrying part of the G1 demo (assets/g1/carry.*) from the hmnd locomotion project.
 
 Writes
-    carry.xml   the 29-joint G1 with a 1 kg box on its chest, as in hmnd's acceptance test
+    carry.xml   the 29-joint G1 with a 1 kg box in both hands, as in hmnd's acceptance test
     carry.bin   decimated meshes (uint16, quantised) and the policy's weights (float16)
-    carry.json  where everything is in carry.bin, plus gains, default pose and action scale
+    carry.json  where everything is in carry.bin, plus default pose, holding pose and action scale
 
 Usage, from hmnd/locomotion (its environment has MuJoCo, the robot model and onnx):
     uv run --with trimesh --with fast-simplification python \
@@ -26,7 +26,8 @@ from mjlab.asset_zoo.robots.unitree_g1.g1_constants import G1_XML
 from onnx import numpy_helper
 
 from hmnd_locomotion.acceptance.policies import OnnxPolicy
-from hmnd_locomotion.acceptance.robot import Load, build_spec
+from hmnd_locomotion.acceptance.robot import build_spec
+from hmnd_locomotion.hold import HOLD_KD, HOLD_KP, HeldBox, arm_pose
 
 OUT = Path(__file__).resolve().parent.parent / "assets" / "g1"
 MAX_FACES = 1600
@@ -50,7 +51,10 @@ def main() -> None:
         blob.extend(array.tobytes())
         return offset
 
-    spec = build_spec(policy.kp, policy.kd, Load(1.0))
+    box = HeldBox(mass_kg=1.0)
+    kp, kd = policy.kp.copy(), policy.kd.copy()
+    kp[-14:], kd[-14:] = HOLD_KP, HOLD_KD  # the arms only hold, the policy walks
+    spec = build_spec(kp, kd, box)
     for geom in spec.geoms:
         if re.fullmatch(r".*_foot\d_collision", geom.name):
             geom.friction[0] = 0.8  # the nominal floor of the acceptance test
@@ -103,6 +107,7 @@ def main() -> None:
         "history": 5,
         "default_angles": policy.default_q.tolist(),
         "action_scale": policy._scale.tolist(),
+        "arm_pose": arm_pose(box.width_m, box.forward_m, box.centre_z_m).tolist(),
         "start_height": 0.79,
     }
     text = json.dumps({"config": config, "net": net, "meshes": meshes})

@@ -11,7 +11,7 @@ import { loadCarrySim } from "./g1_node.mjs";
 
 const TRIALS = 20;
 const SECONDS = 10;
-const BOXES = [0, 2, 4, 6, 8, 10]; // kg
+const BOXES = [0, 1, 2, 3, 4, 5]; // kg
 const SPEEDS = [0.4, 0.6, 0.8]; // m/s
 const SEED = 1;
 const WORKERS = 6;
@@ -37,7 +37,7 @@ if (isMainThread) {
     console.log(`${speed} m/s`, results.filter((r) => r.speed_m_s === speed)
       .map((r) => `${r.box_kg}kg ${r.passed}/${TRIALS} (up ${r.stood})`).join("  "));
   }
-  const out = { seconds: SECONDS, trials: TRIALS, seed: SEED, box_forward_m: 0.3, results };
+  const out = { seconds: SECONDS, trials: TRIALS, seed: SEED, box: "in both hands, 30 x 30 x 15 cm", results };
   writeFileSync(new URL("../assets/g1/carry_results.json", import.meta.url), `${JSON.stringify(out, null, 1)}\n`);
 } else {
   const sim = await loadCarrySim();
@@ -48,7 +48,7 @@ if (isMainThread) {
     sim.command[0] = cell.speed_m_s;
     for (let trial = 0; trial < TRIALS; trial++) {
       const rand = mulberry32(SEED * 1000 + trial); // the same trials in every cell
-      sim.reset(Array.from({ length: 29 }, () => (rand() - 0.5) * 0.06));
+      sim.reset(Array.from({ length: 15 }, () => (rand() - 0.5) * 0.06));
       for (let i = 0; i < SECONDS / sim.cfg.simulation_dt && !sim.fallen; i++) sim.step();
       if (sim.fallen) continue;
       stood++;
