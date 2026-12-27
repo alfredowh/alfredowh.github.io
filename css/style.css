@@ -1095,10 +1095,3 @@ main > .container:first-child { padding-bottom: 0.5rem; }
   .fw-info p { min-height: 4.8em; }
 }
 @media (prefers-reduced-motion: reduce) { .fw-arrow.on { animation: none; } }
-
-/* Four demo tabs on a phone: one line each. */
-@media (max-width: 480px) {
-  .game-bar { padding-inline: 0.4rem; }
-  .demo-tabs { gap: 0; min-width: 0; }
-  .demo-tabs [role="tab"] { padding-inline: 0.45rem; font-size: 0.68rem; white-space: nowrap; }
-}
