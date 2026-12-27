@@ -15,7 +15,15 @@
   .heat tbody th { text-align: left; white-space: nowrap; }
   .heat td { text-align: center; padding: 0.5rem 0.2rem; border-radius: 4px; color: var(--text);
     background: color-mix(in srgb, var(--accent) calc(var(--p) * 42%), var(--bg-alt)); }
-  @media (max-width: 760px) { .demo { grid-template-columns: 1fr; gap: 1.2rem; } }
+  .policies { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .policy { background: var(--card-bg); border: 2px solid transparent; border-radius: 18px; box-shadow: var(--shadow); padding: 1.1rem 1.25rem; }
+  .policy.mine { border-color: var(--gold); }
+  .policy h3 { margin: 0.5rem 0 0.3rem; font-size: 1.3rem; }
+  .policy p { margin: 0 0 0.5rem; }
+  .more { border-top: 1px solid var(--border); }
+  .more summary { padding: 0.85rem 0; font-weight: 600; cursor: pointer; }
+  .more[open] { padding-bottom: 1rem; }
+  @media (max-width: 760px) { .policies { grid-template-columns: 1fr; } .demo { grid-template-columns: 1fr; gap: 1.2rem; } }
 </style>
 </head>
 <body>
@@ -44,11 +52,8 @@
       <li class="tag">Reinforcement learning policy</li>
       <li class="tag">three.js</li>
     </ul>
-    <dl class="rrl">
-      <div><dt>My role</dt><dd>I ported the simulation to the browser and measured the limits. The push test uses Unitree's pretrained policy. I trained the one that carries a box. The one that climbs steps is ETH Zurich's.</dd></div>
-      <div><dt>Result</dt><dd>Unitree's policy stays up in 77 of 80 trials at 100 N and in 0 of 80 at 350 N. Mine carries a box of up to 5 kg in its hands without being told the weight. ETH's climbs steps of up to 30 cm.</dd></div>
-      <div><dt>Limits</dt><dd>Simulation only. The hands hold the box firmly, so it cannot slip. They let go only when the robot falls.</dd></div>
-    </dl>
+    <p>A simulated Unitree G1 that you can push, load with a box or send up steps. The physics and the policies run live
+      in your browser. I built the browser version, measured the limits and trained the policy that carries the box.</p>
   </div>
 </header>
 
@@ -57,30 +62,68 @@
     <div>
       <div data-g1>
         <div class="g1-stage">
-          <video class="clip" muted loop playsinline preload="none" poster="../assets/clips/g1-push.jpg" src="../assets/clips/g1-push.mp4" aria-label="A simulated Unitree G1 walks, is pushed from the side and keeps its balance"></video>
+          <video class="clip" muted loop playsinline preload="none" poster="../assets/clips/g1-push.jpg" src="../assets/clips/g1-push.mp4" aria-label="A simulated Unitree G1 walks, is pushed from the side and keeps its balance" data-preview="push"></video>
+          <video class="clip" muted loop playsinline preload="none" poster="../assets/clips/g1-carry.jpg" src="../assets/clips/g1-carry.mp4" aria-label="A simulated Unitree G1 walks with a box in both hands" data-preview="carry" hidden></video>
+          <video class="clip" muted loop playsinline preload="none" poster="../assets/clips/g1-steps.jpg" src="../assets/clips/g1-steps.mp4" aria-label="A simulated Unitree G1 steps onto a platform and down again" data-preview="steps" hidden></video>
+          <div class="g1-pick" role="group" aria-label="Choose a G1 demo">
+            <button type="button" data-pick="push" data-seconds="3" aria-pressed="true"><img src="../assets/clips/g1-push.jpg" alt=""><span>Walk</span></button>
+            <button type="button" data-pick="carry" data-seconds="3" aria-pressed="false"><img src="../assets/clips/g1-carry.jpg" alt=""><span>Box</span></button>
+            <button type="button" data-pick="steps" data-seconds="8" aria-pressed="false"><img src="../assets/clips/g1-steps.jpg" alt=""><span>Steps</span></button>
+          </div>
           <p class="g1-error" hidden>The simulation could not start in this browser.</p>
-          <button class="play" type="button" hidden>▶ Push the robot</button>
+          <button class="play" type="button" hidden>▶ Start the G1 demo</button>
         </div>
       </div>
     </div>
     <div>
       <h2 style="margin-top:0">Try it</h2>
       <ol class="steps">
-        <li><strong>Click the robot</strong> to push it away from you, or use the direction buttons.</li>
-        <li><strong>Set the force</strong> with the slider. Each push lasts 0.2 s.</li>
-        <li><strong>Choose Box</strong> to give the robot a box (my policy), and change its weight while it walks.</li>
-        <li><strong>Choose Steps</strong> to let it climb (ETH Zurich's policy), and change the height of the next step.</li>
-        <li><strong>Drag</strong> to look around. If the robot falls, it stands up again after three seconds.</li>
+        <li><strong>Choose</strong> Walk, Box or Steps, then start the demo.</li>
+        <li><strong>Click the robot</strong> to push it. The sliders set the force, the weight and the step height.</li>
+        <li><strong>Drag</strong> to look around. If the robot falls, it stands up again.</li>
       </ol>
-      <p class="g1-note">The simulation loads 3 MB and runs on your device; my policy adds 1.5 MB, and ETH's another 0.6 MB. The robot weighs 32 kg in the push test, so a 100 N push for 0.2 s changes
-        its speed by about 0.6 m/s.</p>
+      <p class="g1-note">Simulation only. Loads 3 to 4 MB, depending on the skill.</p>
     </div>
   </div>
 </section>
 
 <section>
   <div class="container">
-    <h2>How hard can you push it?</h2>
+    <h2>Who made each policy</h2>
+    <div class="policies">
+      <article class="policy">
+        <p class="by">Policy: Unitree</p>
+        <h3>Walk</h3>
+        <p>Stays up in <strong>77 of 80</strong> pushes at 100 N, and in 0 of 80 at 350 N.</p>
+        <p class="g1-note"><b>Source:</b> Unitree Robotics,
+          <a href="https://github.com/unitreerobotics/unitree_rl_gym" target="_blank" rel="noopener">unitree_rl_gym</a>, pretrained G1 policy
+          (<a href="../assets/g1/LICENSE-unitree.txt">BSD-3</a>).</p>
+      </article>
+      <article class="policy mine">
+        <p class="by mine">Policy: trained by me</p>
+        <h3>Box</h3>
+        <p>Carries up to <strong>5 kg</strong> without being told the weight: 20 of 20 walks at each weight.</p>
+        <p class="g1-note"><b>Developed by me</b> with reinforcement learning in
+          <a href="https://github.com/mujocolab/mjlab" target="_blank" rel="noopener">mjlab</a>.</p>
+      </article>
+      <article class="policy">
+        <p class="by">Policy: ETH Zurich</p>
+        <h3>Steps</h3>
+        <p>Climbs steps of up to <strong>30 cm</strong>: 20 of 20 trials at each height.</p>
+        <p class="g1-note"><b>Source:</b> M. Heyrman, C. Li, I. Dadiotis and M. Hutter,
+          <a href="https://arxiv.org/abs/2610.29612" target="_blank" rel="noopener">Watch Your Step: Anticipated Perception for Humanoid Locomotion</a>,
+          arXiv:2610.29612, 2026. <a href="https://github.com/leggedrobotics/foothold-prediction-model" target="_blank" rel="noopener">Code and weights</a>
+          (<a href="../assets/g1/LICENSE-eth.txt">MIT</a>).</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <h2>Details</h2>
+    <details class="more" id="push">
+      <summary>Walk: how hard can you push it?</summary>
     <p>With Unitree's policy. Trials out of 20 in which the robot stays up while it walks at 0.5 m/s.</p>
     <div class="table-wrap">
       <table class="heat">
@@ -100,12 +143,9 @@
     <p class="g1-note">Each trial starts with slightly different joint angles and pushes at a random moment of the gait. It counts as
       upright if the pelvis stays above 0.5 m for 5 s after the push. Measured with the same code that runs on this page.
       <a href="../assets/g1/push_results.json">Raw results</a></p>
-  </div>
-</section>
-
-<section id="carry">
-  <div class="container">
-    <h2>How heavy a box can it carry?</h2>
+    </details>
+    <details class="more" id="carry">
+      <summary>Box: how heavy can it be, and how does my policy compare?</summary>
     <p>The box is held in both hands. Trials out of 20 in which the robot stays up for 10 s and keeps within 30% of the commanded 0.6 m/s.</p>
     <div class="table-wrap">
       <table class="heat">
@@ -141,12 +181,9 @@
       0.8 m/s (<a href="../assets/g1/carry_results.json">raw results</a>). With realistic friction it walks too slowly at 0.2 m/s with an empty or a 5 kg box, and
       its joint commands are jerkier than those of the others. The robot's wrists reach their torque limit from 4 kg.
       Next step: real gripping, so that the box can slip.</p>
-  </div>
-</section>
-
-<section id="steps">
-  <div class="container">
-    <h2>How high a step can it climb?</h2>
+    </details>
+    <details class="more" id="steps">
+      <summary>Steps: how high can they be?</summary>
     <p>Trials out of 20 in which the robot steps up and down two platforms at 0.5 m/s without falling.</p>
     <div class="table-wrap">
       <table class="heat">
@@ -164,12 +201,9 @@
       The published weights are a demonstration, not the authors' final policy. Each trial starts at a random distance from the first step and slightly turned, and a simple
       rule steers the robot back to the middle of the path. Measured with the same code that runs on this page
       (<a href="../assets/g1/steps_results.json">raw results</a>). The authors have <a href="https://leggedrobotics.github.io/watch-your-step/" target="_blank" rel="noopener">their own browser demo</a> too.</p>
-  </div>
-</section>
-
-<section>
-  <div class="container">
-    <h2>How it works</h2>
+    </details>
+    <details class="more">
+      <summary>How it works</summary>
     <ol class="steps">
       <li><strong>Physics.</strong> MuJoCo, compiled to WebAssembly, simulates the G1 at 500 steps per second.</li>
       <li><strong>Balance.</strong> Fifty times per second, Unitree's policy reads the joint angles, the tilt and the
@@ -180,17 +214,15 @@
       <li><strong>Check.</strong> Over a 10 s walk, the browser version of Unitree's policy stays within 0.1 mm of the
         original Python and PyTorch setup, and mine within 2 cm of my Python test. ETH's stays within 6 cm of it over a walk up and down one platform.</li>
     </ol>
+    </details>
     <p class="links">
       <a href="botville.html">Botville: the G1 in a home</a>
       <a href="graft.html">GRAFT: the G1 recovers from failures</a>
       <a href="https://github.com/alfredowh/alfredowh.github.io/tree/main/js/g1" target="_blank" rel="noopener">Code on GitHub</a>
     </p>
-    <p class="g1-note">Robot model and walking policy: <a href="https://github.com/unitreerobotics/unitree_rl_gym" target="_blank" rel="noopener">unitree_rl_gym</a>
-      (<a href="../assets/g1/LICENSE-unitree.txt">BSD-3</a>).
-      Stepping policy: <a href="https://github.com/leggedrobotics/foothold-prediction-model" target="_blank" rel="noopener">Watch Your Step</a>
-      by Heyrman, Li, Dadiotis and Hutter, ETH Zurich (<a href="../assets/g1/LICENSE-eth.txt">MIT</a>).
-      29-joint robot model: Unitree's, as prepared by mjlab. Not affiliated with Unitree or ETH Zurich.
-      Physics: <a href="https://github.com/google-deepmind/mujoco" target="_blank" rel="noopener">MuJoCo</a> (Apache-2.0).</p>
+    <p class="g1-note">Robot models: Unitree's; the 29-joint one as prepared by mjlab.
+      Physics: <a href="https://github.com/google-deepmind/mujoco" target="_blank" rel="noopener">MuJoCo</a> (Apache-2.0).
+      Not affiliated with Unitree or ETH Zurich.</p>
   </div>
 </section>
 
@@ -208,5 +240,10 @@
 </footer>
 
 <script src="../js/main.js"></script>
+<script>
+  const openLinked = () => { const part = document.querySelector("details" + (location.hash || "#none")); if (part) { part.open = true; part.scrollIntoView(); } };
+  addEventListener("hashchange", openLinked);
+  openLinked();
+</script>
 </body>
 </html>

@@ -33,23 +33,33 @@
 
 <section id="g1">
   <div class="container">
-    <h2>Push the G1</h2>
+    <h2>G1 demo</h2>
     <div class="demo-block">
       <div>
         <div data-g1>
           <div class="g1-stage">
-            <video class="clip" muted loop playsinline preload="none" poster="assets/clips/g1-push.jpg" src="assets/clips/g1-push.mp4" aria-label="A simulated Unitree G1 walks, is pushed from the side and keeps its balance"></video>
+            <video class="clip" muted loop playsinline preload="none" poster="assets/clips/g1-push.jpg" src="assets/clips/g1-push.mp4" aria-label="A simulated Unitree G1 walks, is pushed from the side and keeps its balance" data-preview="push"></video>
+            <video class="clip" muted loop playsinline preload="none" poster="assets/clips/g1-carry.jpg" src="assets/clips/g1-carry.mp4" aria-label="A simulated Unitree G1 walks with a box in both hands" data-preview="carry" hidden></video>
+            <video class="clip" muted loop playsinline preload="none" poster="assets/clips/g1-steps.jpg" src="assets/clips/g1-steps.mp4" aria-label="A simulated Unitree G1 steps onto a platform and down again" data-preview="steps" hidden></video>
+            <div class="g1-pick" role="group" aria-label="Choose a G1 demo">
+              <button type="button" data-pick="push" data-seconds="3" aria-pressed="true"><img src="assets/clips/g1-push.jpg" alt=""><span>Walk</span></button>
+              <button type="button" data-pick="carry" data-seconds="3" aria-pressed="false"><img src="assets/clips/g1-carry.jpg" alt=""><span>Box</span></button>
+              <button type="button" data-pick="steps" data-seconds="8" aria-pressed="false"><img src="assets/clips/g1-steps.jpg" alt=""><span>Steps</span></button>
+            </div>
             <p class="g1-error" hidden>The simulation could not start in this browser.</p>
-            <button class="play" type="button" hidden>▶ Push the robot</button>
+            <button class="play" type="button" hidden>▶ Start the G1 demo</button>
           </div>
         </div>
-        <p class="g1-note">Runs live in your browser (loads 3 MB): a simulated Unitree G1, balanced by Unitree's pretrained walking policy, by mine, which carries a box, or by ETH Zurich's, which climbs steps.</p>
+        <p class="g1-note">Runs live in your browser (loads 3 to 4 MB).</p>
       </div>
       <div>
-        <h3>How hard can you push it?</h3>
-        <p>It stays up in <strong>77 of 80</strong> trials at 100 N and in <strong>0 of 80</strong> at 350 N.</p>
-        <p>Choose <strong>Box</strong>, my policy, to put a box of up to 5 kg in its hands, and change the weight while it walks. Choose <strong>Steps</strong>, ETH Zurich's policy, to let it climb steps of up to 30 cm.</p>
-        <p><a href="projects/g1-push.html">How it works, and all results</a></p>
+        <h3>Three skills, one robot</h3>
+        <ul class="g1-skills">
+          <li><strong>Walk</strong> and get pushed <span class="by">Policy: Unitree</span></li>
+          <li><strong>Box</strong> of up to 5 kg <span class="by mine">Policy: trained by me</span></li>
+          <li><strong>Steps</strong> of up to 30 cm <span class="by">Policy: ETH Zurich</span></li>
+        </ul>
+        <p><a href="projects/g1-push.html">Results and sources</a></p>
       </div>
     </div>
   </div>

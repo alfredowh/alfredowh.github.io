@@ -250,6 +250,32 @@ a:hover {
   color: #1b1b1b;
 }
 
+/* Who made a policy; gold = trained by me */
+.by {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font: 500 0.74rem/1.6 var(--font-mono);
+}
+
+.by.mine {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #1b1b1b;
+}
+
+.g1-skills {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+.g1-skills li {
+  margin: 0 0 0.6rem;
+}
+
 .g1-status,
 .g1-error {
   position: absolute;
