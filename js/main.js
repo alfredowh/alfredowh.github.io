@@ -25,7 +25,7 @@ function setUpGame(root) {
 }
 
 /**
- * Demo view: tabs that take turns every 3 seconds. Pointing at the view or focusing it
+ * Demo view: tabs that take turns every 3 seconds; one with several previews shows each of them first. Pointing at the view or focusing it
  * pauses the turns; choosing a tab or starting a demo ends them, so nobody loses a game.
  */
 function setUpDemos(root) {
@@ -40,16 +40,21 @@ function setUpDemos(root) {
     full.href = tab.dataset.full;
   };
   const current = () => tabs.findIndex((t) => t.getAttribute("aria-selected") === "true");
+  const pane = () => document.getElementById(tabs[current()].getAttribute("aria-controls"));
+  const seconds = (picks) => picks.reduce((sum, pick) => sum + Number(pick.dataset.seconds), 0) || 3;
   const step = (by) => {
     const tab = tabs[(current() + by + tabs.length) % tabs.length];
     show(tab);
+    const picks = [...pane().querySelectorAll("[data-pick]")];
+    if (picks.length) showPreview(pane(), picks[0]);
+    root.style.setProperty("--turn", `${seconds(picks)}s`);
     return tab;
   };
 
   let timer = 0;
   let hovered = false;
   const stop = () => {
-    clearInterval(timer);
+    clearTimeout(timer);
     root.classList.remove("rotating");
   };
   tabs.forEach((tab) => tab.addEventListener("click", () => show(tab)));
@@ -67,9 +72,28 @@ function setUpDemos(root) {
     if (hovered && root.contains(document.activeElement)) stop();
   });
   root.classList.add("rotating");
-  timer = setInterval(() => {
-    if (!hovered && !document.hidden && !root.querySelector(":focus-visible")) step(1);
-  }, 3000);
+  const wait = () => {
+    const shown = pane().querySelector("[data-pick][aria-pressed=true]");
+    timer = setTimeout(() => {
+      if (!hovered && !document.hidden && !root.querySelector(":focus-visible")) {
+        const next = shown?.nextElementSibling;
+        if (next) showPreview(pane(), next);
+        else step(1);
+      }
+      wait();
+    }, seconds(shown ? [shown] : []) * 1000);
+  };
+  wait();
+}
+
+/** G1 demo: play the clip of this walker from its start; the play button then starts the same walker. */
+function showPreview(root, pick) {
+  root.dataset.g1 = pick.dataset.pick;
+  for (const b of root.querySelectorAll("[data-pick]")) b.setAttribute("aria-pressed", String(b === pick));
+  for (const video of root.querySelectorAll("[data-preview]")) {
+    video.hidden = video.dataset.preview !== pick.dataset.pick;
+    if (!video.hidden && video.currentTime) video.currentTime = 0;
+  }
 }
 
 /** Project filters: buttons with data-filter show the cards with a matching data-cat. */
@@ -122,18 +146,20 @@ function playVideosInView() {
 
 /** The G1 demo: a short clip until the visitor asks for the live simulation. */
 function setUpG1(root) {
-  const button = root.querySelector("button");
+  const button = root.querySelector(".play");
+  const picks = root.querySelectorAll("[data-pick]");
+  for (const pick of picks) pick.addEventListener("click", () => showPreview(root, pick));
   button.hidden = false;
   button.addEventListener("click", async () => {
     const label = button.innerHTML;
-    button.disabled = true;
+    for (const b of [button, ...picks]) b.disabled = true;
     button.textContent = "Loading the simulation…";
     try {
       const { mount } = await import(new URL("js/g1/demo.js", SITE));
       await mount(root, root.dataset.g1 || "push");
     } catch (error) {
       console.error(error);
-      button.disabled = false;
+      for (const b of [button, ...picks]) b.disabled = false;
       button.innerHTML = label;
       root.querySelector(".g1-error").hidden = false;
     }
