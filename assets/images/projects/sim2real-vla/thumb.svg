@@ -1,5 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" font-family="Helvetica, Arial, sans-serif">
   <title>Stage 1 trains a base VLA policy; Stage 2 improves it in a deploy, evaluate, correct, update loop.</title>
+  <style>
+    /* 8 s cycle: the VLA from Stage 1 moves into the loop and goes round it once. */
+    .lbl { fill: #1a1d23; animation: hi 8s linear infinite; }
+    .l1 { animation-delay: 1.6s; } .l2 { animation-delay: 3.1s; } .l3 { animation-delay: 4.6s; } .l4 { animation-delay: 6.1s; }
+    @keyframes hi { 0%, 9% { fill: #d0661f; } 15%, 100% { fill: #1a1d23; } }
+    .glow { stroke-opacity: 0; animation: glow 8s ease-out infinite; }
+    @keyframes glow { 0% { stroke-opacity: 0.55; } 14%, 100% { stroke-opacity: 0; } }
+    .dot { animation: dot 8s linear infinite; }
+    @keyframes dot { 0% { opacity: 0; } 3%, 92% { opacity: 1; } 97%, 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .dot, .glow { display: none; } .lbl { animation: none; } }
+  </style>
   <defs>
     <marker id="aO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d0661f"/></marker>
     <marker id="aB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2a5adf"/></marker>
@@ -8,6 +19,7 @@
   <!-- stage 1 -->
   <rect x="40" y="105" width="230" height="240" rx="20" fill="#eef1fd" stroke="#c9d4fa" stroke-width="2"/>
   <text x="155" y="148" text-anchor="middle" font-size="18" font-weight="700" letter-spacing="2" fill="#2a5adf">STAGE 1</text>
+  <rect class="glow" x="85" y="160" width="140" height="96" rx="20" fill="none" stroke="#2a5adf" stroke-width="5"/>
   <rect x="95" y="170" width="120" height="76" rx="14" fill="#2a5adf"/>
   <text x="155" y="219" text-anchor="middle" font-size="30" font-weight="700" fill="#fff">VLA</text>
   <text x="155" y="282" text-anchor="middle" font-size="19" fill="#1a1d23">base policy</text>
@@ -23,8 +35,13 @@
   </g>
   <text x="560" y="220" text-anchor="middle" font-size="16" font-weight="700" letter-spacing="1.5" fill="#d0661f">STAGE 2</text>
   <text x="560" y="244" text-anchor="middle" font-size="15" fill="#565d6b">loop</text>
-  <text x="560" y="128" text-anchor="middle" font-size="19" font-weight="700" fill="#1a1d23">deploy</text>
-  <text x="676" y="231" text-anchor="middle" font-size="19" font-weight="700" fill="#1a1d23">evaluate</text>
-  <text x="560" y="336" text-anchor="middle" font-size="19" font-weight="700" fill="#1a1d23">correct</text>
-  <text x="446" y="231" text-anchor="middle" font-size="19" font-weight="700" fill="#1a1d23">update</text>
+  <text x="560" y="128" text-anchor="middle" font-size="19" font-weight="700" class="lbl l1">deploy</text>
+  <text x="676" y="231" text-anchor="middle" font-size="19" font-weight="700" class="lbl l2">evaluate</text>
+  <text x="560" y="336" text-anchor="middle" font-size="19" font-weight="700" class="lbl l3">correct</text>
+  <text x="446" y="231" text-anchor="middle" font-size="19" font-weight="700" class="lbl l4">update</text>
+  <circle class="dot" r="11" fill="#2a5adf" stroke="#fff" stroke-width="3">
+    <animateMotion dur="8s" repeatCount="indefinite" calcMode="linear"
+      path="M276 225 L338 225 M560 153 A72 72 0 1 1 559.99 153"
+      keyPoints="0;0.1206;0.1206;1;1" keyTimes="0;0.15;0.2;0.95;1"/>
+  </circle>
 </svg>
