@@ -371,7 +371,7 @@ a:hover {
   outline-offset: 2px;
 }
 
-/* Media with a "Simulation" label */
+/* Media */
 .media {
   position: relative;
   display: block;
@@ -396,18 +396,6 @@ a:hover {
 
 .media.diagram img {
   object-fit: contain;
-}
-
-.sim-tag {
-  position: absolute;
-  right: 0.5rem;
-  bottom: 0.5rem;
-  padding: 0.1rem 0.5rem;
-  border-radius: 4px;
-  background: rgba(20, 22, 26, 0.78);
-  color: #fff;
-  font-size: 0.74rem;
-  pointer-events: none;
 }
 
 /* Flagship projects */
@@ -522,9 +510,6 @@ a:hover {
     align-items: start;
   }
 
-  .mini .sim-tag {
-    display: none;
-  }
 
   .skills {
     grid-template-columns: 1fr;
@@ -1010,7 +995,6 @@ section h2 {
 }
 .flagship .kind, .tag-mono { font-family: var(--font-mono); font-size: 0.74rem; color: var(--accent); letter-spacing: 0; }
 .flagship .evidence { border-left-color: var(--gold); }
-.sim-tag { font-family: var(--font-mono); }
 .media, .rrl { border-radius: 12px; }
 
 /* Home: intro card and demo view */

@@ -48,9 +48,8 @@ def clips() -> dict[str, tuple[str, str]]:
         ]
     )
     hurobo = (
-        "[0:v]fps=25,split[l][r];[l]crop=330:258:22:0[h];[r]crop=250:258:465:0[b];"
-        "[h][b]hstack,scale=640:-2,setsar=1,pad=640:360:0:oh-ih:color=0x14161a,"
-        f"{text('Human video', 14, 22)},{text('Robot replay', 378, 22)}[v]"
+        "[0:v]fps=25,split[l][r];[l]crop=200:214:50:24[h];[r]crop=180:214:490:24[b];"
+        "[h][b]hstack,scale=720:-2:flags=lanczos,setsar=1[v]"
     )
     return {
         "graft": ("graft/recovery.mp4", graft),
@@ -63,7 +62,7 @@ def clips() -> dict[str, tuple[str, str]]:
         ),
         "cable-insertion": (
             "cable-insertion/real-sync.mp4",
-            "[0:v]trim=0:15,setpts=(PTS-STARTPTS)/1.5,crop=720:405:0:125,scale=640:360:flags=lanczos,"
+            "[0:v]trim=0:15,setpts=(PTS-STARTPTS)/1.5,crop=720:405:0:168,scale=720:404:flags=lanczos,"
             "setsar=1,fps=30[v]",
         ),
     }
