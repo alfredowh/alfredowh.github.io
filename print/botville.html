@@ -28,7 +28,7 @@
   <div class="figrow" style="--n:4; gap:2mm">
     <figure class="framed"><img src="../assets/images/projects/botville/home.jpg" alt="The home with Miko, Mika and the robot"><figcaption>Miko and Mika at home</figcaption></figure>
     <figure class="framed"><img src="../assets/images/projects/botville/kitchen.jpg" alt="The robot picks up the knife while Miko cooks"><figcaption>Simi tidies up while Miko cooks</figcaption></figure>
-    <figure class="framed"><img src="../assets/images/projects/botville/why-not.jpg" alt="Taking a drink is out of reach, measured 0 of 20"><figcaption>Why it can't: the drinks shelf is too high</figcaption></figure>
+    <figure class="framed"><img src="../assets/images/projects/botville/why-not.jpg" alt="Taking a drink is out of reach, measured 0 of 20"><figcaption>Why it can't: drinks shelf too high</figcaption></figure>
     <figure class="framed"><img src="../assets/images/projects/botville/mood.jpg" alt="Mika's mood, its reasons and her needs"><figcaption>Mika's mood, its reasons, her needs</figcaption></figure>
   </div>
 
@@ -54,7 +54,9 @@
       <h2>Drive it yourself</h2>
       <p>Any time, with keys, a gamepad or touch joysticks. <b>Walk</b>: it walks where you push, around furniture and people. <b>Hands</b>: you steer one hand to a point in 3D and turn it at the wrist; inverse kinematics bends the arm within the G1's joint limits. Each hand grips on its own.</p>
       <div class="box">
-        <b class="h">Limits</b>
+        <b class="h">Result</b>
+        With robot-friendly furniture, one G1 keeps the home at 95.7 comfort and brings 99% of drinks on time. With normal furniture it serves none.
+        <b class="h" style="margin-top:1.2mm">Limits</b>
         Simulation only: a Unitree G1 in MuJoCo, 20 rollouts per measured situation; the residents' needs and unmeasured skills are assumed rates. During takeover the body is held still (no whole-body IK); the drive pose is drawn on the model, not simulated. No human success rates yet.
         <b class="h" style="margin-top:1.2mm">Stack</b>
         TypeScript, three.js, React, MuJoCo (Python and WebAssembly), MediaPipe, Unitree G1

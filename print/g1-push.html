@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="max-pages" content="1">
+<title>Unitree G1: Walk, Carry and Climb in Your Browser — Alfredo Wijaya Hardjoprawiro</title>
+<link rel="stylesheet" href="print.css">
+<style>
+  .figrow img { aspect-ratio: 4 / 3; object-fit: cover; }
+  .by { display: inline-block; border: 1px solid var(--line); border-radius: 3mm; padding: 0.2mm 2mm; font-size: 7.2pt; font-weight: 600; color: var(--muted); margin-bottom: 0.8mm; }
+  .by.mine { background: var(--accent); border-color: var(--accent); color: #fff; }
+  table.res td.n, table.res th.n { padding-left: 0.8mm; padding-right: 0.8mm; }
+</style>
+</head>
+<body>
+
+<section class="sheet">
+  <header class="who">
+    <span class="name">Alfredo Wijaya Hardjoprawiro</span>
+    <span class="contact"><a href="mailto:alfredowijaya@gmail.com">alfredowijaya@gmail.com</a><a href="https://alfredowh.github.io">alfredowh.github.io</a><a href="https://github.com/alfredowh">github.com/alfredowh</a><a href="https://www.linkedin.com/in/alfredo-wh">linkedin.com/in/alfredo-wh</a></span>
+  </header>
+
+  <h1 class="title">Unitree G1: Walk, Carry and Climb in Your Browser</h1>
+  <div class="meta">Personal project · 12/2026 · simulation ·
+    <a href="https://alfredowh.github.io/projects/g1-push.html">live demo</a> · <a href="https://github.com/alfredowh/alfredowh.github.io/tree/main/js/g1">code</a></div>
+  <ul class="tags"><li>Unitree G1</li><li>Reinforcement learning</li><li>MuJoCo</li><li>mjlab</li><li>WebAssembly</li><li>three.js</li></ul>
+
+  <p class="claim">
+    A simulated Unitree G1 that you can push, load with a box or send up steps. The physics and the policies run live in
+    the browser. I built the browser version, measured the limits and <b>trained the policy that carries the box</b>.
+  </p>
+
+  <h2>Three skills, and who made each policy</h2>
+  <div class="figrow" style="--n:3">
+    <figure class="framed"><img src="../assets/clips/g1-push.jpg" alt="The G1 walks"><figcaption><span class="by">Policy: Unitree</span><br><b>Walk.</b> Stays up in 77 of 80 pushes at 100 N, and in 0 of 80 at 350 N. Source: <a href="https://github.com/unitreerobotics/unitree_rl_gym">unitree_rl_gym</a>, pretrained G1 policy (BSD-3).</figcaption></figure>
+    <figure class="framed"><img src="../assets/clips/g1-carry.jpg" alt="The G1 carries a box"><figcaption><span class="by mine">Policy: trained by me</span><br><b>Box.</b> Carries up to 5 kg without being told the weight: 20 of 20 walks at each weight. Reinforcement learning in <a href="https://github.com/mujocolab/mjlab">mjlab</a>.</figcaption></figure>
+    <figure class="framed"><img src="../assets/clips/g1-steps.jpg" alt="The G1 steps onto a platform"><figcaption><span class="by">Policy: ETH Zurich</span><br><b>Steps.</b> Climbs steps of up to 30 cm: 20 of 20 trials at each height. Source: Heyrman, Li, Dadiotis, Hutter, <a href="https://arxiv.org/abs/2610.29612">Watch Your Step</a>, arXiv:2610.29612, 2026 (MIT).</figcaption></figure>
+  </div>
+
+  <div class="cols" style="--cols: 1fr 1fr">
+    <div>
+      <h2>My carrying policy, compared</h2>
+      <table class="res">
+        <tr><th>44 conditions, 20 walks each</th><th class="n">Mine</th><th class="n">NVIDIA</th><th class="n">FALCON</th><th class="n">Unitree</th></tr>
+        <tr><td>Every walk passed</td><td class="n"><b>40</b></td><td class="n">38</td><td class="n">28</td><td class="n">6</td></tr>
+        <tr><td>Same, with friction as measured on real G1s</td><td class="n"><b>39</b></td><td class="n">23</td><td class="n">31</td><td class="n">4</td></tr>
+      </table>
+      <p>The conditions vary weight, speed, box size, floor grip, pushes and delay. The policy feels the weight from the last
+        0.1 s of leg and waist angles, tilt and motion. It moves the legs and the waist; the arms keep a fixed holding pose.
+        At normal speed, the NVIDIA and FALCON policies carry boxes of up to 5 kg as well as mine.</p>
+    </div>
+    <div>
+      <h2>Push test: trials out of 20 that stay up</h2>
+      <table class="res">
+        <tr><th>Pushed</th><th class="n">100 N</th><th class="n">150</th><th class="n">200</th><th class="n">250</th><th class="n">300</th><th class="n">350</th></tr>
+        <tr><td>From behind</td><td class="n">20</td><td class="n">20</td><td class="n">4</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+        <tr><td>From the front</td><td class="n">20</td><td class="n">20</td><td class="n">20</td><td class="n">5</td><td class="n">0</td><td class="n">0</td></tr>
+        <tr><td>From its right</td><td class="n">20</td><td class="n">10</td><td class="n">8</td><td class="n">5</td><td class="n">1</td><td class="n">0</td></tr>
+        <tr><td>From its left</td><td class="n">17</td><td class="n">11</td><td class="n">11</td><td class="n">3</td><td class="n">1</td><td class="n">0</td></tr>
+      </table>
+      <p>Unitree's policy, walking at 0.5 m/s. Each push lasts 0.2 s, at a random moment of the gait.</p>
+    </div>
+  </div>
+
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><b>Physics.</b> MuJoCo, compiled to WebAssembly, simulates the G1 at 500 steps per second on the visitor's device.</li>
+    <li><b>Balance.</b> Fifty times per second, a small network reads the joint angles, the tilt and the walking command and sets the joint targets. Plain JavaScript runs all three networks.</li>
+    <li><b>Push.</b> A click adds a horizontal force to the upper body. No policy is told about it.</li>
+    <li><b>Check.</b> Over a 10 s walk, the browser version of Unitree's policy stays within 0.1 mm of the original Python setup, and mine within 2 cm of my Python test.</li>
+  </ol>
+
+  <div class="cols">
+    <div class="box"><b class="h">My role</b>Browser port, measurements, and training and testing of the carrying policy. The walking and the stepping policy are published work by others, as named above.</div>
+    <div class="box"><b class="h">Limits</b>Simulation only. The box is attached to the hands and cannot slip until the robot tips over. My policy walks too slowly at 0.2 m/s with an empty or a 5 kg box, and its joint commands are jerkier than those of the others. The stepping policy gets the exact ground height, which a real robot has to estimate.</div>
+  </div>
+
+  <div class="foot"><span>alfredowh.github.io/projects/g1-push.html</span><span>1 / 1</span></div>
+</section>
+
+</body>
+</html>
