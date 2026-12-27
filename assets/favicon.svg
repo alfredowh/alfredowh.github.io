@@ -1,3 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <path fill="#6b7280" fill-rule="evenodd" d="M26.36 14.28 L30.41 14.41 L30.41 17.59 L26.36 17.72 L24.54 22.10 L27.32 25.07 L25.07 27.32 L22.10 24.54 L17.72 26.36 L17.59 30.41 L14.41 30.41 L14.28 26.36 L9.90 24.54 L6.93 27.32 L4.68 25.07 L7.46 22.10 L5.64 17.72 L1.59 17.59 L1.59 14.41 L5.64 14.28 L7.46 9.90 L4.68 6.93 L6.93 4.68 L9.90 7.46 L14.28 5.64 L14.41 1.59 L17.59 1.59 L17.72 5.64 L22.10 7.46 L25.07 4.68 L27.32 6.93 L24.54 9.90Z M16 10.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="g" gradientUnits="userSpaceOnUse" cx="12" cy="6" r="66">
+      <stop offset="0.48" stop-color="#5a00c0"/>
+      <stop offset="0.64" stop-color="#8030b8"/>
+      <stop offset="0.8" stop-color="#cf6350"/>
+      <stop offset="0.94" stop-color="#ff861c"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="12" fill="url(#g)"/>
+  <g fill="#2196dc">
+    <circle cx="17" cy="22" r="5"/>
+    <circle cx="42" cy="15" r="3.5"/>
+    <circle cx="44" cy="35" r="4.2"/>
+  </g>
 </svg>
