@@ -58,7 +58,7 @@
     <div class="demo-pane" id="demo-botville" role="tabpanel" aria-labelledby="tab-botville" data-game>
       <iframe data-src="https://alfredowh.github.io/botville/" title="Botville, a playable life sim with a Unitree G1" allow="fullscreen; gamepad" hidden></iframe>
       <div class="g1-stage">
-        <video class="clip" muted loop playsinline preload="none" poster="assets/clips/botville.jpg" src="assets/clips/botville.mp4" aria-label="A G1 humanoid clears the table in a simulated home while two residents watch TV"></video>
+        <video class="clip" muted loop playsinline preload="none" poster="assets/clips/botville.jpg" src="assets/clips/botville.mp4" aria-label="A G1 humanoid takes a can from the fridge in a simulated home and brings it to a resident on the sofa"></video>
         <button class="play" type="button">▶ Play Botville</button>
       </div>
     </div>
@@ -105,6 +105,7 @@
   <div class="container">
     <h2>Main projects</h2>
 
+    <div class="flagships">
     <article class="flagship">
       <a class="media diagram" href="projects/sim2real-vla.html" tabindex="-1"><img src="assets/images/projects/sim2real-vla/thumb.svg" alt="Stage 1 trains a base VLA policy from simulation; Stage 2 improves it in a deploy, evaluate, correct, update loop"></a>
       <div>
@@ -159,17 +160,10 @@
           <a href="https://github.com/alfredowh/graft" target="_blank" rel="noopener">GitHub</a>
         </div>
       </div>
-      <ol class="flow">
-        <li><strong>Fail</strong>A box is on the plate. The policy never saw that.</li>
-        <li><strong>Ask</strong>A monitor notices, and a person chooses how to recover.</li>
-        <li><strong>Write</strong>An LLM agent plans a fix and writes the code.</li>
-        <li><strong>Rehearse</strong>The fix runs in a twin built from the robot's camera.</li>
-        <li><strong>Keep</strong>The robot runs it and saves it in its behavior tree.</li>
-      </ol>
     </article>
 
     <article class="flagship">
-      <a class="media" href="projects/botville.html" tabindex="-1"><video class="clip" muted loop playsinline preload="none" poster="assets/clips/botville.jpg" src="assets/clips/botville.mp4" aria-label="A G1 humanoid clears the table in a simulated home while two residents watch TV"></video><span class="sim-tag">Simulation</span></a>
+      <a class="media" href="projects/botville.html" tabindex="-1"><video class="clip" muted loop playsinline preload="none" poster="assets/clips/botville.jpg" src="assets/clips/botville.mp4" aria-label="A G1 humanoid takes a can from the fridge in a simulated home and brings it to a resident on the sofa"></video><span class="sim-tag">Simulation</span></a>
       <div>
         <p class="kind">Personal projects, playable in the browser</p>
         <h3><a href="projects/botville.html">A humanoid you can play with</a></h3>
@@ -184,6 +178,7 @@
         </div>
       </div>
     </article>
+    </div>
   </div>
 </section>
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Cut the short silent card clips (assets/clips/<name>.mp4 and its poster .jpg) with ffmpeg.
 
-The sources are the longer recordings of the project pages. g1-push.mp4 is not cut here: it was
-recorded frame by frame from the demo itself (js/g1/demo.js), and only gets its poster.
+The sources are the longer recordings of the project pages. g1-push.mp4 and botville.mp4 are not cut
+here: they were recorded frame by frame from the demo (js/g1/demo.js) and the game, and only get their posters.
 
 Usage:
     python scripts/build_clips.py            # all clips
@@ -61,10 +61,6 @@ def clips() -> dict[str, tuple[str, str]]:
             "[0:v]setpts=2.6*PTS,crop=480:270:0:20,minterpolate=fps=25:mi_mode=mci,"
             "scale=640:360:flags=lanczos,setsar=1[v]",
         ),
-        "botville": (
-            "botville/gameplay.mp4",
-            "[0:v]trim=5:15,setpts=PTS-STARTPTS,crop=712:400:240:84,scale=640:360:flags=lanczos,setsar=1[v]",
-        ),
         "cable-insertion": (
             "cable-insertion/real-sync.mp4",
             "[0:v]trim=0:15,setpts=(PTS-STARTPTS)/1.5,crop=720:405:0:125,scale=640:360:flags=lanczos,"
@@ -86,7 +82,7 @@ def main() -> None:
     FONT = args.font
     OUT.mkdir(parents=True, exist_ok=True)
     todo = clips()
-    for name in args.names or [*todo, "g1-push"]:
+    for name in args.names or [*todo, "g1-push", "botville"]:
         target = OUT / f"{name}.mp4"
         if name in todo:
             source, graph = todo[name]

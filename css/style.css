@@ -455,35 +455,6 @@ a:hover {
   color: var(--text);
 }
 
-.flow {
-  grid-column: 1 / -1;
-  list-style: none;
-  counter-reset: flow;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 0.6rem;
-  margin: 0.3rem 0 0;
-  padding: 0;
-}
-
-.flow li {
-  counter-increment: flow;
-  border-top: 3px solid var(--accent);
-  padding-top: 0.45rem;
-  font-size: 0.85rem;
-  line-height: 1.4;
-  color: var(--text-muted);
-}
-
-.flow strong {
-  display: block;
-  color: var(--text);
-}
-
-.flow strong::before {
-  content: counter(flow) ". ";
-}
-
 /* Compact project list */
 .mini-list {
   list-style: none;
@@ -540,10 +511,6 @@ a:hover {
 
 @media (max-width: 760px) {
   .flagship {
-    grid-template-columns: 1fr;
-  }
-
-  .flow {
     grid-template-columns: 1fr;
   }
 }
@@ -1032,6 +999,15 @@ section h2 {
 .mini .media { border-radius: 12px; }
 .flagship { background: var(--card-bg); border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 1.75rem; margin-bottom: 1.5rem; }
 .flagship + .flagship { border-top: 0; }
+/* Two columns: picture above the text. An odd last card takes the whole row, side by side. */
+@media (min-width: 721px) {
+  .flagships { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+  .flagships .flagship { margin: 0; padding: 1.25rem; font-size: 0.95rem; }
+  .flagships .flagship:not(:last-child:nth-child(odd)) { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .flagships .flagship:last-child:nth-child(odd) { grid-column: 1 / -1; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); }
+  .flagships h3 { font-size: 1.2rem; }
+  .flagships .card-links { margin-top: 0; }
+}
 .flagship .kind, .tag-mono { font-family: var(--font-mono); font-size: 0.74rem; color: var(--accent); letter-spacing: 0; }
 .flagship .evidence { border-left-color: var(--gold); }
 .sim-tag { font-family: var(--font-mono); }
