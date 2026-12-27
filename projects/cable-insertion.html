@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cable Insertion: a Live Digital Twin of a Real Robot Cell — Alfredo Wijaya Hardjoprawiro</title>
+<meta name="description" content="Forgis × NVIDIA Physical AI Hackathon: an Isaac Sim twin that copies a real robot cell from one camera photo, rehearses the motion, and replays it on the real arm.">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<style>
+  .split { display: grid; grid-template-columns: minmax(240px, 360px) 1fr; gap: 2.2rem; align-items: start; }
+  .split video { display: block; width: 100%; border-radius: 10px; background: #000; }
+  .cap { color: var(--text-muted); font-size: 0.82rem; margin: 0.45rem 0 0; }
+  .claim { font-size: 1.12rem; line-height: 1.5; border-left: 3px solid var(--accent); padding: 0.2rem 0 0.2rem 0.9rem; margin: 0 0 1.3rem; }
+  .steps { list-style: none; padding: 0; margin: 0 0 1.3rem; counter-reset: step; display: grid; gap: 0.7rem; }
+  .steps li { position: relative; padding-left: 2.2rem; line-height: 1.45; }
+  .steps li::before {
+    counter-increment: step; content: counter(step); position: absolute; left: 0; top: 0.05rem;
+    width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--accent); color: #fff;
+    text-align: center; font-weight: 700; font-size: 0.8rem; line-height: 1.5rem;
+  }
+  .steps strong { display: block; }
+  .note { color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; margin: 0 0 1rem; }
+  .doc-link a { font-weight: 600; margin-right: 1rem; }
+  .clips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 2rem; }
+  .clips figure { margin: 0; }
+  .clips video { display: block; width: 100%; border-radius: 8px; background: #000; }
+  .clips figcaption { color: var(--text-muted); font-size: 0.82rem; margin-top: 0.4rem; line-height: 1.45; }
+  .clips-title { grid-column: 1 / -1; margin: 0; font-size: 1rem; }
+  .numbers { margin-top: 2rem; }
+  .numbers table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  .numbers th, .numbers td { text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--border, #d0d7de); vertical-align: top; }
+  .numbers th { font-weight: 600; }
+  .numbers td:nth-child(2) { white-space: nowrap; font-weight: 600; }
+  @media (max-width: 760px) {
+    .split { grid-template-columns: 1fr; gap: 1.4rem; }
+    .split video { max-width: 420px; margin: 0 auto; }
+    .clips { grid-template-columns: 1fr; }
+    .clips figure { max-width: 420px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="container">
+    <a class="brand" href="../index.html">Alfredo Wijaya Hardjoprawiro</a>
+    <button class="nav-toggle" aria-label="Toggle navigation">☰</button>
+    <ul>
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../projects.html" class="active">Projects</a></li>
+      <li><a href="../demos.html">Demos</a></li>
+      <li><a href="../about.html">About</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="project-header">
+  <div class="container">
+    <h1>Cable Insertion</h1>
+    <p class="tagline">A live digital twin of a real robot cell: copy the scene from one photo, rehearse in simulation, replay on the robot</p>
+    <p class="meta">Forgis × NVIDIA Physical AI Hackathon · 12/2026 · team of five · real robot and simulation</p>
+    <ul class="tag-list">
+      <li class="tag">Real2Sim</li>
+      <li class="tag">Digital twin</li>
+      <li class="tag">Isaac Sim</li>
+      <li class="tag">Pose estimation</li>
+      <li class="tag">UFactory 850</li>
+      <li class="tag">Jetson</li>
+    </ul>
+    <dl class="rrl">
+      <div><dt>My role</dt><dd>Team project. I built the live twin on top of the team's Isaac Sim scene: the scene fit from the camera, rehearse and replay on the real arm, the safety stops and the operator console. My teammates worked on the plug tracker, the success check and the scripted moves.</dd></div>
+      <div><dt>Result</dt><dd>On the real arm, the replayed moves stay within 0.2° of the simulated plan on every joint. In simulation, picks planned from the fitted scene succeed 10 of 10 times for both plugs, against 1 and 0 of 10 when planned from the stored layout.</dd></div>
+      <div><dt>Limits</dt><dd>The real robot grasped and pulled out the plugs, but no autonomous insertion was recorded on video. The insertions in the clip are scripted in the twin. The scene fit has run only on saved photos, not live on the arm.</dd></div>
+    </dl>
+  </div>
+</header>
+
+<section>
+  <div class="container split">
+    <div>
+      <video controls autoplay muted loop playsinline preload="metadata" poster="../assets/images/projects/cable-insertion/real2sim.jpg">
+        <source src="../assets/images/projects/cable-insertion/real2sim.mp4" type="video/mp4">
+      </video>
+      <p class="cap">34 s, silent. One real photo from the overhead camera, the fitted twin in Isaac Sim, then both cables rehearsed in the twin (scripted).</p>
+    </div>
+    <div>
+      <p class="claim">
+        A real cell never matches its simulation exactly: parts move, holders are clamped one rail over.
+        The twin <strong>reads the real layout from one camera photo</strong>, corrects itself with physics,
+        and only then plans the motion that the real arm replays.
+      </p>
+      <ol class="steps">
+        <li><strong>Fit the scene</strong>Draw the CAD parts and compare their edges with the photo. The board lies flat,
+          the holders slide in rails and the plugs sit in their holders, so seven parts need only 13 numbers, not 42.
+          No training.</li>
+        <li><strong>Move the twin with physics</strong>Isaac Sim slides the board and the holders to the estimate,
+          with colliders on, so nothing teleports into contact.</li>
+        <li><strong>Rehearse</strong>Plan the pick in the corrected twin and check it there first.</li>
+        <li><strong>Replay and watch</strong>The real arm replays the rehearsed motion. A watchdog on the cell's Jetson
+          and a contact monitor stop it when the robot and the twin disagree.</li>
+      </ol>
+      <p class="note">
+        The challenge: take a network cable (SC and SFP plugs) out of its holder and insert it into a port, on a
+        UFactory 850 with a WSG 50 gripper, an overhead camera and a wrist camera. We had two days at the cell,
+        and the gripper's drive belt broke on day two. Planned from the hand-measured layout, the real fingertips
+        stopped more than 10 mm off before the grasp: that is why the twin reads the layout from the camera.
+      </p>
+      <p class="doc-link">
+        <a href="https://github.com/alfredowh/duzy-robot" target="_blank" rel="noopener">Code on GitHub</a>
+      </p>
+    </div>
+  </div>
+
+  <div class="container clips">
+    <h3 class="clips-title">The twin next to the real robot</h3>
+    <figure>
+      <video autoplay muted loop playsinline preload="metadata" poster="../assets/images/projects/cable-insertion/real-sync.jpg">
+        <source src="../assets/images/projects/cable-insertion/real-sync.mp4" type="video/mp4">
+      </video>
+      <figcaption>Real camera video of a team run with the twin drawn on top (cyan), next to Isaac Sim driven by the robot's joint log: approach, grasp, pull out, carry to the port.</figcaption>
+    </figure>
+    <figure>
+      <video autoplay muted loop playsinline preload="metadata" poster="../assets/images/projects/cable-insertion/plan-vs-real.jpg">
+        <source src="../assets/images/projects/cable-insertion/plan-vs-real.mp4" type="video/mp4">
+      </video>
+      <figcaption>Planned in simulation, run on the real arm: 8 moves, 2,647 robot readings, every joint within 0.2° of the plan after removing a 0.12 to 0.24 s delay.</figcaption>
+    </figure>
+    <figure>
+      <video autoplay muted loop playsinline preload="metadata" poster="../assets/images/projects/cable-insertion/edge-fit.jpg">
+        <source src="../assets/images/projects/cable-insertion/edge-fit.mp4" type="video/mp4">
+      </video>
+      <figcaption>How the scene fit works: edges in the photo, a score for every drawn CAD edge, then each holder and plug within its limits, then the twin moved there with physics.</figcaption>
+    </figure>
+  </div>
+
+  <div class="container numbers">
+    <h3 class="clips-title">Numbers from the logged runs</h3>
+    <table>
+      <thead><tr><th>What</th><th>Result</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Replay on the real arm vs the simulated plan</td><td>≤ 0.2°</td><td>8 slow moves, largest joint error, after removing a 0.12 to 0.24 s delay.</td></tr>
+        <tr><td>Pick in simulation, planned from the fitted scene</td><td>10/10, 10/10</td><td>SFP and SC plug, 10 random Isaac Sim scenes. From the stored layout: 1/10 and 0/10. The planner's own collision check still flagged some of the fitted plans, because its obstacles were not moved with the estimate.</td></tr>
+        <tr><td>Scene fit on a real photo (after the event, 17 Dec)</td><td>7 parts, 13 s</td><td>Four different starts agree within about 4 mm. One holder sat one rail over from our model, and this run had it moved to the right rail by hand. A follow-up that tries every rail option chose the right one in 12 of 12 runs (4 photos, 3 starts each, nearly the same layout).</td></tr>
+        <tr><td>Scene fit on simulated scenes, strict limit</td><td>5/10</td><td>Board typically 0.4 mm off; most misses come from the plug's roll, which is hard to see. With camera calibration errors added: 0/10.</td></tr>
+        <tr><td>Safety stop on the real cell</td><td>27 ms, 90 ms</td><td>Jetson watchdog stop (test without motion); operator STOP answered during a real move.</td></tr>
+        <tr><td>Insertion by force search in simulation</td><td>1/20, 2/20</td><td>SFP and SC with ±1.5 mm, 1.5° start errors. The plug must be aligned by vision first; force serves as a guard, not as the search signal.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>Alfredo Wijaya Hardjoprawiro — M.Sc. Artificial Intelligence, TH Ingolstadt</p>
+    <div class="links">
+      <a href="mailto:alh7017@thi.de">alh7017@thi.de</a>
+      <a href="mailto:alfredowijaya@gmail.com">alfredowijaya@gmail.com</a>
+      <a href="https://github.com/alfredowh" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/alfredo-wh" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://alfredowh.github.io" target="_blank" rel="noopener">alfredowh.github.io</a>
+    </div>
+  </div>
+</footer>
+
+<script src="../js/main.js"></script>
+</body>
+</html>

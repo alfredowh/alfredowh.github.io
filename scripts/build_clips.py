@@ -65,6 +65,11 @@ def clips() -> dict[str, tuple[str, str]]:
             "botville/gameplay.mp4",
             "[0:v]trim=5:15,setpts=PTS-STARTPTS,crop=712:400:240:84,scale=640:360:flags=lanczos,setsar=1[v]",
         ),
+        "cable-insertion": (
+            "cable-insertion/real-sync.mp4",
+            "[0:v]trim=0:15,setpts=(PTS-STARTPTS)/1.5,crop=720:405:0:125,scale=640:360:flags=lanczos,"
+            "setsar=1,fps=30[v]",
+        ),
     }
 
 

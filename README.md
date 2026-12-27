@@ -6,7 +6,7 @@ via GitHub Pages once pushed to a repo named `alfredowh.github.io`.
 ## Structure
 
 - `index.html` — home page: the Botville game on top (loads on tap on phones; full-screen icon opens
-  `/botville/`), headline card, three-step overview, three main projects, the G1 push demo, a compact
+  `/botville/`), headline card, three-step overview, five main projects (thesis, ANTS, cable insertion, GRAFT, Botville), the G1 push demo, a compact
   list of the others, skills
 - `projects.html` — full project grid with filters (`data-cat` on each card, `data-filters` on the bar)
 - `demos.html` — G1 push test, Botville and the splat scan in one place

@@ -40,6 +40,9 @@
     ants: { name: "ANTS", page: "ants", clip: "ants",
       parts: "scene prompt r2s code sim adv eval policy", arrows: "capture twin prompt run attack score retry accept",
       text: "Team project: one human video becomes a robot program, and an adversary searches for the cases that break it." },
+    cable: { name: "Cable insertion", page: "cable-insertion", clip: "cable-insertion",
+      parts: "scene r2s code sim mon op", arrows: "capture twin run alarm",
+      text: "Hackathon team project: a twin of a real robot cell reads the layout from one photo, rehearses the pick, and the real arm replays it." },
     graft: { name: "GRAFT", page: "graft", clip: "graft",
       parts: "bt mon op r2s code sim eval", arrows: "watch alarm correct twin run score recover",
       text: "When the main policy fails, the robot writes a recovery, rehearses it in a digital twin and keeps it." },
@@ -58,7 +61,7 @@
     ["Policy generation", "ants", "code", 0.36],
     ["Test in simulation", "ants", "adv", 0.5],
     ["Behavior tree", "graft", "bt", 0.635],
-    ["Monitor", "graft", "mon", 0.75],
+    ["Monitor", "cable", "mon", 0.75],
     ["Operator", "botville", "op", 0.865],
     ["Learn from the failure", "thesis", "vla", 1],
   ];
