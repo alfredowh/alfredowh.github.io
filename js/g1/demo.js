@@ -324,10 +324,10 @@ export async function mount(root, start = "push") {
       <p class="g1-status" role="status"></p>
     </div>
     <div class="g1-controls">
-      <div class="g1-walkers" role="group" aria-label="Walking policy">
-        <button type="button" data-walker="push" aria-pressed="${start === "push"}">Unitree: walk</button>
-        <button type="button" data-walker="carry" aria-pressed="${start === "carry"}">Mine: box</button>
-        <button type="button" data-walker="steps" aria-pressed="${start === "steps"}">ETH: steps</button>
+      <div class="g1-walkers" role="group" aria-label="Skill">
+        <button type="button" data-walker="push" aria-pressed="${start === "push"}">Walk</button>
+        <button type="button" data-walker="carry" aria-pressed="${start === "carry"}">Box</button>
+        <button type="button" data-walker="steps" aria-pressed="${start === "steps"}">Steps</button>
       </div>
       <label data-box ${start === "carry" ? "" : "hidden"}>Box <input type="range" min="0" max="${MAX_BOX_KG}" step="0.5" value="3" aria-label="Weight of the box in kilograms"> <output>3 kg</output></label>
       <label data-step ${start === "steps" ? "" : "hidden"}>Step <input type="range" min="${STEP_CM.min}" max="${STEP_CM.max}" step="1" value="${STEP_CM.start}" aria-label="Height of the next step in centimetres"> <output>${STEP_CM.start} cm</output></label>
