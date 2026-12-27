@@ -337,7 +337,7 @@ export async function mount(root, start = "push") {
     say(score.pushes ? `${tally()}. Click the robot to push it again.` : hint);
   };
   const push = (angle) => {
-    if (sim.fallen || pending) return;
+    if (sim.fallen || sim.dropped || pending) return;
     const force = Number(slider.value);
     sim.push(force * Math.cos(angle), force * Math.sin(angle));
     view.arrowFor = 0.45;
@@ -428,10 +428,11 @@ export async function mount(root, start = "push") {
       sim.step();
       owed -= sim.cfg.simulation_dt;
     }
-    if (sim.fallen && fellAt === null) {
+    if ((sim.fallen || sim.dropped) && fellAt === null) {
       fellAt = now;
       if (pending) score.pushes++;
-      say(pending ? `It fell at ${pending.force} N. ${tally()}. Standing up again…` : "It fell. Standing up again…", "bad");
+      const what = sim.dropped ? "It lost its balance and dropped the box" : "It fell";
+      say(pending ? `${what} at ${pending.force} N. ${tally()}. Standing up again…` : `${what}. Standing up again…`, "bad");
       pending = null;
     } else if (pending && sim.time - pending.at > JUDGE_S) {
       score.pushes++;

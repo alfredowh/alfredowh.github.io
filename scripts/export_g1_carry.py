@@ -19,6 +19,7 @@ import re
 from pathlib import Path
 
 import fast_simplification
+import mujoco
 import numpy as np
 import onnx
 import trimesh
@@ -27,12 +28,41 @@ from onnx import numpy_helper
 
 from hmnd_locomotion.acceptance.policies import OnnxPolicy
 from hmnd_locomotion.acceptance.robot import build_spec
-from hmnd_locomotion.hold import HOLD_KD, HOLD_KP, HeldBox, arm_pose
+from hmnd_locomotion.hold import HOLD_KD, HOLD_KP, PALM_X_M, HeldBox, arm_pose
 
 OUT = Path(__file__).resolve().parent.parent / "assets" / "g1"
 MAX_FACES = 1600
 MAX_FACES_FOR = {"torso_link": 6000, "pelvis": 3000, "pelvis_contour_link": 3000}
 TERMS = ["base_ang_vel", "projected_gravity", "joint_pos", "joint_vel", "actions", "command"]
+
+
+def add_loose_box(spec: mujoco.MjSpec, load: HeldBox) -> None:
+    """Hold a free box with one weld per hand, so that the page can let go of it.
+
+    hmnd's test hangs the same box on the left hand, which cannot be undone while running.
+    """
+    box = spec.worldbody.add_body(name="box", pos=[0.3, 0, 1])
+    box.add_freejoint()
+    box.add_geom(
+        name="box",
+        type=mujoco.mjtGeom.mjGEOM_BOX,
+        size=load.half_size,
+        mass=0,
+        contype=0,  # carry.js switches contacts on when the box is dropped
+        conaffinity=0,
+        group=1,
+    )
+    x, y, z = (2 * s for s in load.half_size)
+    box.explicitinertial = True
+    box.mass, box.ipos = load.mass_kg, [0, 0, 0]
+    box.inertia = [load.mass_kg / 12 * v for v in (y * y + z * z, x * x + z * z, x * x + y * y)]
+    for side, sign in (("left", -1), ("right", 1)):
+        weld = spec.add_equality(name=f"{side}_hand", type=mujoco.mjtEq.mjEQ_WELD)
+        weld.objtype = mujoco.mjtObj.mjOBJ_BODY
+        weld.name1, weld.name2 = f"{side}_wrist_yaw_link", "box"
+        weld.data = [0, 0, 0, PALM_X_M, sign * load.palm_to_centre_m, 0, 1, 0, 0, 0, 1]
+        if side == "left":
+            weld.solref = [0.005, 1]  # nearly rigid, like in the test
 
 
 def main() -> None:
@@ -54,11 +84,12 @@ def main() -> None:
     box = HeldBox(mass_kg=1.0)
     kp, kd = policy.kp.copy(), policy.kd.copy()
     kp[-14:], kd[-14:] = HOLD_KP, HOLD_KD  # the arms only hold, the policy walks
-    spec = build_spec(kp, kd, box)
+    spec = build_spec(kp, kd)
+    add_loose_box(spec, box)
     for geom in spec.geoms:
         if re.fullmatch(r".*_foot\d_collision", geom.name):
             geom.friction[0] = 0.8  # the nominal floor of the acceptance test
-        if geom.name == "box" or geom.group == 2:
+        if geom.group == 2:
             geom.group = 1  # the demo draws group 1
     meshes = []
     for mesh in spec.meshes:
@@ -108,6 +139,7 @@ def main() -> None:
         "default_angles": policy.default_q.tolist(),
         "action_scale": policy._scale.tolist(),
         "arm_pose": arm_pose(box.width_m, box.forward_m, box.centre_z_m).tolist(),
+        "box_in_left_hand": [PALM_X_M, -box.palm_to_centre_m, 0],
         "start_height": 0.79,
     }
     text = json.dumps({"config": config, "net": net, "meshes": meshes})

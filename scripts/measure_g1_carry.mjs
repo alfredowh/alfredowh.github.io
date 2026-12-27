@@ -3,8 +3,8 @@
 //
 //     node scripts/measure_g1_carry.mjs
 //
-// Each trial: a random initial joint offset, then a 10 s walk. It passes if the robot stays up
-// and covers 70 to 130% of the commanded distance. Seeded, so the file is reproducible.
+// Each trial: a random initial joint offset, then a 10 s walk. It passes if the robot stays up,
+// keeps the box and covers 70 to 130% of the commanded distance. Seeded, so the file is reproducible.
 import { writeFileSync } from "node:fs";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 import { loadCarrySim } from "./g1_node.mjs";
@@ -50,7 +50,7 @@ if (isMainThread) {
       const rand = mulberry32(SEED * 1000 + trial); // the same trials in every cell
       sim.reset(Array.from({ length: 15 }, () => (rand() - 0.5) * 0.06));
       for (let i = 0; i < SECONDS / sim.cfg.simulation_dt && !sim.fallen; i++) sim.step();
-      if (sim.fallen) continue;
+      if (sim.dropped) continue; // also true for every fall
       stood++;
       const share = sim.data.qpos[0] / (cell.speed_m_s * SECONDS);
       if (share >= 0.7 && share <= 1.3) passed++;

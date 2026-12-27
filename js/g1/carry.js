@@ -7,10 +7,13 @@
 //
 // The policy learned with a box on its chest and never saw arms that hold something. So the arms
 // keep a fixed holding pose, the box is attached to both hands, and the policy is shown arms at rest.
+// Once the robot tips over, the hands let go and the box falls as a loose object.
 import { FALL_Z, PUSH_S, loadModel } from "./sim.js";
 
 export const MAX_BOX_KG = 5;
 const LEGS_AND_WAIST = 15; // joints 0 to 14; the arms follow
+const DROP_TILT_COS = Math.cos(Math.PI / 4); // leaning 45 degrees, it no longer recovers
+const BOX_QPOS = 7 + 29; // where the box's own position starts
 const EMPTY_KG = 0.001; // MuJoCo needs a positive mass
 
 /** Decode float16 weights. */
@@ -41,6 +44,8 @@ export class G1CarrySim {
     const body = mj.mjtObj.mjOBJ_BODY.value;
     this.torso = mj.mj_name2id(this.model, body, "torso_link");
     this.box = mj.mj_name2id(this.model, body, "box");
+    this.boxGeom = this.model.body_geomadr[this.box];
+    this.leftHand = mj.mj_name2id(this.model, body, "left_wrist_yaw_link");
     this.unitInertia = Array.from(this.model.body_inertia.slice(this.box * 3, this.box * 3 + 3)); // of 1 kg
     this.command = [0.5, 0, 0]; // forward m/s, sideways m/s, turn rad/s
     this.setBox(3);
@@ -72,7 +77,39 @@ export class G1CarrySim {
     this.pushLeft = 0;
     this.force = [0, 0];
     this.fallen = false;
+    this.dropped = false;
+    this.boxContacts(0);
     this.mj.mj_forward(this.model, this.data);
+    this.placeBox();
+  }
+
+  /** Put the box between the hands, wherever the arms are. */
+  placeBox() {
+    const { qpos, xpos, xmat, xquat } = this.data;
+    const h = this.leftHand;
+    const at = this.cfg.box_in_left_hand;
+    for (let r = 0; r < 3; r++) {
+      let p = xpos[h * 3 + r];
+      for (let c = 0; c < 3; c++) p += xmat[h * 9 + r * 3 + c] * at[c];
+      qpos[BOX_QPOS + r] = p;
+    }
+    for (let i = 0; i < 4; i++) qpos[BOX_QPOS + 3 + i] = xquat[h * 4 + i];
+    this.mj.mj_forward(this.model, this.data);
+  }
+
+  /** 1: the box touches the floor and the robot. 0: it touches nothing, as while it is held. */
+  boxContacts(on) {
+    const { model } = this;
+    model.geom_contype[this.boxGeom] = model.geom_conaffinity[this.boxGeom] = on;
+    model.body_contype[this.box] = model.body_conaffinity[this.box] = on;
+  }
+
+  /** Open the hands: the box becomes a loose object and the arms go back to rest. */
+  drop() {
+    this.dropped = true;
+    this.data.eq_active.fill(0);
+    this.boxContacts(1);
+    for (let i = LEGS_AND_WAIST; i < 29; i++) this.data.ctrl[i] = this.cfg.default_angles[i];
   }
 
   get time() {
@@ -106,6 +143,9 @@ export class G1CarrySim {
     this.mj.mj_step(this.model, data);
     this.steps++;
     if (data.qpos[2] < FALL_Z) this.fallen = true;
+    const [x, y] = [data.qpos[4], data.qpos[5]];
+    const upright = 1 - 2 * (x * x + y * y); // cosine of the lean
+    if (!this.dropped && (this.fallen || upright < DROP_TILT_COS)) this.drop();
   }
 
   /** Six signals, each with its last five values, oldest first. */

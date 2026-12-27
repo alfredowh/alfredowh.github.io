@@ -47,7 +47,7 @@
     <dl class="rrl">
       <div><dt>My role</dt><dd>I ported the simulation to the browser and measured the limits. The push test uses Unitree's pretrained policy. I trained the one that carries a box.</dd></div>
       <div><dt>Result</dt><dd>Unitree's policy stays up in 77 of 80 trials at 100 N and in 0 of 80 at 350 N. Mine carries a box of up to 5 kg in its hands without being told the weight.</dd></div>
-      <div><dt>Limits</dt><dd>Simulation only, on a flat floor. The box is attached to the hands, so it cannot slip.</dd></div>
+      <div><dt>Limits</dt><dd>Simulation only, on a flat floor. The hands hold the box firmly, so it cannot slip. They let go only when the robot falls.</dd></div>
     </dl>
   </div>
 </header>
@@ -135,7 +135,7 @@
     </div>
     <p class="g1-note">The conditions vary weight, speed, box size, floor grip, pushes and delay. I trained my policy with reinforcement learning in
       <a href="https://github.com/mujocolab/mjlab" target="_blank" rel="noopener">mjlab</a>, with a box of 0 to 6 kg fixed to the chest. It is the better of two training runs.
-      Here the arms keep a fixed holding pose, the box is attached to the hands so it cannot slip, and the policy moves only the legs and waist.
+      Here the arms keep a fixed holding pose, the box is attached to the hands so it cannot slip until the robot tips over, and the policy moves only the legs and waist.
       All policies were tested with the same arm pose, in my Python test. With the code that runs on this page, mine also passed all 360 walks with 0 to 5 kg at 0.4, 0.6 and
       0.8 m/s (<a href="../assets/g1/carry_results.json">raw results</a>). It still walks too slowly at 0.2 m/s, and its joint commands are jerkier than those of the others.
       Next step: a policy trained with the box in the hands.</p>
