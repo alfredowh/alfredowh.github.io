@@ -72,6 +72,8 @@ def main() -> None:
     policy = OnnxPolicy(path)
     if policy._terms != TERMS or set(policy._lengths) != {5}:
         raise SystemExit("js/g1/carry.js expects these signals with 5 steps of history: " + str(TERMS))
+    if policy.drives_arms:
+        raise SystemExit("js/g1/carry.js expects a policy trained with held arms, for legs and waist only")
 
     blob = bytearray()
 
@@ -118,11 +120,12 @@ def main() -> None:
 
     arrays = {i.name: numpy_helper.to_array(i) for i in onnx.load(path).graph.initializer}
     layers = [k.removesuffix(".weight") for k in arrays if k.endswith(".weight")]
-    std = next(v for k, v in arrays.items() if v.shape == (1, 480) and "mean" not in k)
+    mean = arrays["obs_normalizer._mean"]
+    std = next(v for k, v in arrays.items() if v.shape == mean.shape and "mean" not in k)
     # Fold the input scaling into the first layer, so the page only runs plain layers.
     first = layers[0]
     weight = arrays[f"{first}.weight"] / std
-    arrays[f"{first}.bias"] = arrays[f"{first}.bias"] - weight @ arrays["obs_normalizer._mean"][0]
+    arrays[f"{first}.bias"] = arrays[f"{first}.bias"] - weight @ mean[0]
     arrays[f"{first}.weight"] = weight
     net = [
         {

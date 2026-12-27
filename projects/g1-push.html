@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../css/style.css">
 <link rel="stylesheet" href="../css/compact.css">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
-<meta name="description" content="Push a simulated Unitree G1, or let it carry a box, and see whether it keeps its balance. MuJoCo physics and the walking policies run live in the browser.">
+<meta name="description" content="Push a simulated Unitree G1, let it carry a box or climb steps, and see whether it keeps its balance. MuJoCo physics and the walking policies run live in the browser.">
 <style>
   .demo { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
   .heat { border-collapse: separate; border-spacing: 2px; width: 100%; min-width: 34rem; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
@@ -45,9 +45,9 @@
       <li class="tag">three.js</li>
     </ul>
     <dl class="rrl">
-      <div><dt>My role</dt><dd>I ported the simulation to the browser and measured the limits. The push test uses Unitree's pretrained policy. I trained the one that carries a box.</dd></div>
-      <div><dt>Result</dt><dd>Unitree's policy stays up in 77 of 80 trials at 100 N and in 0 of 80 at 350 N. Mine carries a box of up to 5 kg in its hands without being told the weight.</dd></div>
-      <div><dt>Limits</dt><dd>Simulation only, on a flat floor. The hands hold the box firmly, so it cannot slip. They let go only when the robot falls.</dd></div>
+      <div><dt>My role</dt><dd>I ported the simulation to the browser and measured the limits. The push test uses Unitree's pretrained policy. I trained the one that carries a box. The one that climbs steps is ETH Zurich's.</dd></div>
+      <div><dt>Result</dt><dd>Unitree's policy stays up in 77 of 80 trials at 100 N and in 0 of 80 at 350 N. Mine carries a box of up to 5 kg in its hands without being told the weight. ETH's climbs steps of up to 30 cm.</dd></div>
+      <div><dt>Limits</dt><dd>Simulation only. The hands hold the box firmly, so it cannot slip. They let go only when the robot falls.</dd></div>
     </dl>
   </div>
 </header>
@@ -69,9 +69,10 @@
         <li><strong>Click the robot</strong> to push it away from you, or use the direction buttons.</li>
         <li><strong>Set the force</strong> with the slider. Each push lasts 0.2 s.</li>
         <li><strong>Switch to my policy</strong> to give the robot a box, and change its weight while it walks.</li>
+        <li><strong>Switch to ETH's policy</strong> to let it climb, and change the height of the next step.</li>
         <li><strong>Drag</strong> to look around. If the robot falls, it stands up again after three seconds.</li>
       </ol>
-      <p class="g1-note">The simulation loads 3 MB and runs on your device; my policy adds 1.5 MB. The robot weighs 32 kg in the push test, so a 100 N push for 0.2 s changes
+      <p class="g1-note">The simulation loads 3 MB and runs on your device; my policy adds 1.5 MB, and ETH's another 0.6 MB. The robot weighs 32 kg in the push test, so a 100 N push for 0.2 s changes
         its speed by about 0.6 m/s.</p>
     </div>
   </div>
@@ -121,24 +122,48 @@
     </div>
     <p>My policy is not told the weight. It has to feel it, from the last 0.1 s of leg and waist angles, tilt and motion.
       Unitree's policy was probably never meant to carry. Two published policies, from NVIDIA and
-      from the FALCON project, carry these boxes as well as mine.</p>
+      from the FALCON project, carry these boxes at this speed as well as mine. The full test shows the difference.</p>
     <div class="table-wrap">
       <table class="heat">
         <thead>
           <tr><th scope="col" style="text-align:left">All 44 conditions, 20 walks each</th><th scope="col">Mine</th><th scope="col">NVIDIA</th><th scope="col">FALCON</th><th scope="col">Unitree</th></tr>
         </thead>
         <tbody>
-          <tr><th scope="row">Conditions with every walk passed</th><td>38</td><td>38</td><td>28</td><td>6</td></tr>
-          <tr><th scope="row">Same, with friction as measured on real G1s</th><td>32</td><td>23</td><td>31</td><td>4</td></tr>
+          <tr><th scope="row">Conditions with every walk passed</th><td>40</td><td>38</td><td>28</td><td>6</td></tr>
+          <tr><th scope="row">Same, with friction as measured on real G1s</th><td>39</td><td>23</td><td>31</td><td>4</td></tr>
         </tbody>
       </table>
     </div>
     <p class="g1-note">The conditions vary weight, speed, box size, floor grip, pushes and delay. I trained my policy with reinforcement learning in
-      <a href="https://github.com/mujocolab/mjlab" target="_blank" rel="noopener">mjlab</a>, with a box of 0 to 6 kg fixed to the chest. It is the better of two training runs.
-      Here the arms keep a fixed holding pose, the box is attached to the hands so it cannot slip until the robot tips over, and the policy moves only the legs and waist.
+      <a href="https://github.com/mujocolab/mjlab" target="_blank" rel="noopener">mjlab</a>, with boxes of 0 to 4 kg and different sizes in its hands. It is the better of two training runs; the other one scored 40 and 38.
+      The arms keep a fixed holding pose, the box is attached to the hands so it cannot slip until the robot tips over, and the policy moves only the legs and waist.
       All policies were tested with the same arm pose, in my Python test. With the code that runs on this page, mine also passed all 360 walks with 0 to 5 kg at 0.4, 0.6 and
-      0.8 m/s (<a href="../assets/g1/carry_results.json">raw results</a>). It still walks too slowly at 0.2 m/s, and its joint commands are jerkier than those of the others.
-      Next step: a policy trained with the box in the hands.</p>
+      0.8 m/s (<a href="../assets/g1/carry_results.json">raw results</a>). With realistic friction it walks too slowly at 0.2 m/s with an empty or a 5 kg box, and
+      its joint commands are jerkier than those of the others. The robot's wrists reach their torque limit from 4 kg.
+      Next step: real gripping, so that the box can slip.</p>
+  </div>
+</section>
+
+<section id="steps">
+  <div class="container">
+    <h2>How high a step can it climb?</h2>
+    <p>Trials out of 20 in which the robot steps up and down two platforms at 0.5 m/s without falling.</p>
+    <div class="table-wrap">
+      <table class="heat">
+        <thead>
+          <tr><th scope="col" style="text-align:left">Step height</th><th scope="col">5 cm</th><th scope="col">10 cm</th><th scope="col">15 cm</th><th scope="col">20 cm</th><th scope="col">25 cm</th><th scope="col">30 cm</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">ETH Zurich, Watch Your Step</th><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:1">20</td><td style="--p:1">20</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>I did not train this one. ETH Zurich published it, and it already climbs what I need. It sees the ground: one network predicts where both
+      feet will land, and the walking policy reads the height of the ground around those two spots.</p>
+    <p class="g1-note">Here it gets the exact ground height and its exact speed. A real robot has to estimate both with a camera or lidar, so expect less there.
+      The published weights are a demonstration, not the authors' final policy. Each trial starts at a random distance from the first step and slightly turned, and a simple
+      rule steers the robot back to the middle of the path. Measured with the same code that runs on this page
+      (<a href="../assets/g1/steps_results.json">raw results</a>). The authors have <a href="https://leggedrobotics.github.io/watch-your-step/" target="_blank" rel="noopener">their own browser demo</a> too.</p>
   </div>
 </section>
 
@@ -148,11 +173,12 @@
     <ol class="steps">
       <li><strong>Physics.</strong> MuJoCo, compiled to WebAssembly, simulates the G1 at 500 steps per second.</li>
       <li><strong>Balance.</strong> Fifty times per second, Unitree's policy reads the joint angles, the tilt and the
-        walking command and sets targets for the 12 leg joints. Mine moves the legs and the waist, while the arms hold the box. Both are small networks, so plain JavaScript runs them.</li>
-      <li><strong>Push.</strong> A click adds a horizontal force to the upper body. The policy is not told about it: it only
+        walking command and sets targets for the 12 leg joints. Mine moves the legs and the waist, while the arms hold the box. ETH's moves all 29 joints and also reads the height
+        of the ground where its feet will land. All are small networks, so plain JavaScript runs them.</li>
+      <li><strong>Push.</strong> A click adds a horizontal force to the upper body. No policy is told about it: it only
         feels the tilt and the motion that follow.</li>
       <li><strong>Check.</strong> Over a 10 s walk, the browser version of Unitree's policy stays within 0.1 mm of the
-        original Python and PyTorch setup, and mine within 4 cm of my Python test.</li>
+        original Python and PyTorch setup, and mine within 2 cm of my Python test. ETH's stays within 6 cm of it over a walk up and down one platform.</li>
     </ol>
     <p class="links">
       <a href="botville.html">Botville: the G1 in a home</a>
@@ -161,7 +187,9 @@
     </p>
     <p class="g1-note">Robot model and walking policy: <a href="https://github.com/unitreerobotics/unitree_rl_gym" target="_blank" rel="noopener">unitree_rl_gym</a>
       (<a href="../assets/g1/LICENSE-unitree.txt">BSD-3</a>).
-      29-joint robot model: Unitree's, as prepared by mjlab. Not affiliated with Unitree.
+      Stepping policy: <a href="https://github.com/leggedrobotics/foothold-prediction-model" target="_blank" rel="noopener">Watch Your Step</a>
+      by Heyrman, Li, Dadiotis and Hutter, ETH Zurich (<a href="../assets/g1/LICENSE-eth.txt">MIT</a>).
+      29-joint robot model: Unitree's, as prepared by mjlab. Not affiliated with Unitree or ETH Zurich.
       Physics: <a href="https://github.com/google-deepmind/mujoco" target="_blank" rel="noopener">MuJoCo</a> (Apache-2.0).</p>
   </div>
 </section>

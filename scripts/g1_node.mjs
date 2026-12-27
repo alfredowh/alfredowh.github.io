@@ -33,12 +33,21 @@ export async function loadSim() {
   return { sim: new G1Sim(await loadMj(), ...assets("scene", "g1")), PUSH_S };
 }
 
+/** Import js/g1/<name>.js with its own imports inlined, because a data: URL has no relative paths. */
+function inlined(name) {
+  const source = read(`js/g1/${name}.js`).toString("utf-8")
+    .replace(/from "\.\/(\w+)\.js"/g, (_, other) => `from ${JSON.stringify(inlined(other))}`);
+  return `data:text/javascript;base64,${Buffer.from(source).toString("base64")}`;
+}
+
 export async function loadCarrySim() {
-  // carry.js imports sim.js by a relative path, which a data: URL cannot resolve.
-  const sim = `data:text/javascript;base64,${read("js/g1/sim.js").toString("base64")}`;
-  const source = read("js/g1/carry.js").toString("utf-8").replace('"./sim.js"', JSON.stringify(sim));
-  const { G1CarrySim } = await import(
-    `data:text/javascript;base64,${Buffer.from(source).toString("base64")}`
-  );
+  const { G1CarrySim } = await import(inlined("carry"));
   return new G1CarrySim(await loadMj(), ...assets("carry", "carry"));
+}
+
+export async function loadStepSim() {
+  const { G1StepSim } = await import(inlined("steps"));
+  const [xml, meta, buffer] = assets("steps", "steps");
+  const [, { meshes }, meshBuffer] = assets("carry", "carry");
+  return new G1StepSim(await loadMj(), xml, { ...meta, meshes, meshBuffer }, buffer);
 }

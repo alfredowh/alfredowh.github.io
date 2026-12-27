@@ -1,17 +1,21 @@
-// The G1 demo on the page: draws the simulation and turns clicks into pushes. Two walkers:
-// Unitree's policy (sim.js), and my own that carries a box (carry.js, loaded when chosen).
+// The G1 demo on the page: draws the simulation and turns clicks into pushes. Three walkers,
+// each loaded when chosen: Unitree's policy (sim.js), my own that carries a box (carry.js), and
+// ETH Zurich's that steps onto platforms (steps.js).
 // Loaded only when a visitor presses the play button (see js/main.js).
 import * as THREE from "../vendor/three.js";
 import loadMujoco from "../vendor/mujoco.js";
 import { G1CarrySim, MAX_BOX_KG } from "./carry.js";
 import { G1Sim } from "./sim.js";
+import { G1StepSim, STEP_CM } from "./steps.js";
 
 const ASSETS = new URL("../../assets/g1/", import.meta.url);
 const CLICK_PX = 6; // a pointer that moves less than this is a click, not a camera drag
 const JUDGE_S = 4; // simulated seconds after a push before it counts as survived
+const CENTRE_Z = 0.68; // the camera looks at this height above the ground
 const LIGHT = 0xd9dde3;
 const DARK = 0x2c3038;
 const CARTON = 0xb98a56;
+const PLATFORM = 0x8fa3bd;
 
 async function get(name) {
   const response = await fetch(new URL(name, ASSETS));
@@ -28,16 +32,23 @@ async function loadPhysics() {
 const WALKERS = {
   push: { Sim: G1Sim, scene: "scene.xml", name: "g1" },
   carry: { Sim: G1CarrySim, scene: "carry.xml", name: "carry" },
+  steps: { Sim: G1StepSim, scene: "steps.xml", name: "steps", meshes: "carry" }, // the same robot as in carry
 };
 
+const getJson = (name) => get(`${name}.json`).then((r) => r.json());
+const getBin = (name) => get(`${name}.bin`).then((r) => r.arrayBuffer());
+
 async function loadSim(physics, walker) {
-  const { Sim, scene, name } = WALKERS[walker];
-  const [mj, xml, meta, buffer] = await Promise.all([
+  const { Sim, scene, name, meshes } = WALKERS[walker];
+  const [mj, xml, meta, buffer, shared, meshBuffer] = await Promise.all([
     physics,
     get(scene).then((r) => r.text()),
-    get(`${name}.json`).then((r) => r.json()),
-    get(`${name}.bin`).then((r) => r.arrayBuffer()),
+    getJson(name),
+    getBin(name),
+    meshes && getJson(meshes),
+    meshes && getBin(meshes),
   ]);
+  if (meshes) Object.assign(meta, { meshes: shared.meshes, meshBuffer });
   return new Sim(mj, xml, meta, buffer);
 }
 
@@ -135,9 +146,8 @@ class View {
     this.scene.fog = new THREE.Fog(0xdfe4eb, 6, 16);
     this.camera = new THREE.PerspectiveCamera(36, 1, 0.1, 40);
     this.camera.up.set(0, 0, 1); // MuJoCo's world: z is up
-    this.azimuth = -0.95; // camera's angle around the robot, 0 = in front of it
     this.elevation = 0.16;
-    this.centre = new THREE.Vector3(0, 0, 0.68);
+    this.centre = new THREE.Vector3(0, 0, CENTRE_Z);
 
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0xb4bac4, 2.1));
     this.sun = new THREE.DirectionalLight(0xffffff, 2.4);
@@ -179,6 +189,8 @@ class View {
     Object.assign(this, sim.drawn);
     this.scene.add(this.robot);
     this.arrowFor = 0;
+    // The camera's angle around the robot, 0 = in front of it. Steps are easier to see from behind.
+    this.azimuth = sim.scenery ? -2.05 : -0.95;
   }
 
   buildRobot() {
@@ -190,13 +202,15 @@ class View {
     for (let g = 0; g < model.ngeom; g++) {
       if (model.geom_group[g] !== 1) continue; // group 1: what a visitor sees
       if (model.geom_type[g] === boxType) {
+        const scenery = Boolean(this.sim.scenery?.has(g));
         const [x, y, z] = model.geom_size.slice(g * 3, g * 3 + 3);
         const box = new THREE.Mesh(
           boxGeometry([x, y, z]),
-          new THREE.MeshStandardMaterial({ color: CARTON, roughness: 0.85 }),
+          new THREE.MeshStandardMaterial({ color: scenery ? PLATFORM : CARTON, roughness: 0.85 }),
         );
         box.castShadow = box.receiveShadow = true;
         box.matrixAutoUpdate = false;
+        box.userData.scenery = scenery;
         this.robot.add(box);
         this.parts.push({ g, part: box });
         continue;
@@ -232,7 +246,8 @@ class View {
     );
     const ray = new THREE.Raycaster();
     ray.setFromCamera(at, this.camera);
-    if (!ray.intersectObject(this.robot).length) return null;
+    const [hit] = ray.intersectObject(this.robot);
+    if (!hit || hit.object.userData.scenery) return null;
     const { x, y } = ray.ray.direction;
     return Math.atan2(y, x);
   }
@@ -256,6 +271,8 @@ class View {
     const follow = 1 - Math.exp(-6 * dt);
     this.centre.x += (x - this.centre.x) * follow;
     this.centre.y += (y - this.centre.y) * follow;
+    const ground = this.sim.ground?.(x, y) ?? 0; // rise and sink with the robot, not with its steps
+    this.centre.z += (CENTRE_Z + ground - this.centre.z) * (1 - Math.exp(-2.5 * dt));
     const distance = 2.9;
     const c = Math.cos(this.elevation);
     this.camera.position.set(
@@ -285,8 +302,16 @@ class View {
   }
 }
 
-const PUSH_LABEL = "Simulated Unitree G1 walking. Click it to push it, drag to look around.";
-const CARRY_LABEL = "Simulated Unitree G1 walking with a box in its hands. Click it to push it, drag to look around.";
+const LABELS = {
+  push: "Simulated Unitree G1 walking. Click it to push it, drag to look around.",
+  carry: "Simulated Unitree G1 walking with a box in its hands. Click it to push it, drag to look around.",
+  steps: "Simulated Unitree G1 stepping onto platforms and down again. Click it to push it, drag to look around.",
+};
+const HINTS = {
+  push: "Click the robot to push it. Drag to look around.",
+  carry: "Change the weight, or click the robot to push it.",
+  steps: "Change the next step, or click the robot to push it.",
+};
 
 /** Replace the content of `root` with the demo: the 3D view and its controls (css: .g1-*). `start` is the first walker. */
 export async function mount(root, start = "push") {
@@ -295,15 +320,17 @@ export async function mount(root, start = "push") {
   const sims = { [start]: sim };
   root.innerHTML = `
     <div class="g1-stage">
-      <canvas aria-label="${start === "carry" ? CARRY_LABEL : PUSH_LABEL}"></canvas>
+      <canvas aria-label="${LABELS[start]}"></canvas>
       <p class="g1-status" role="status"></p>
     </div>
     <div class="g1-controls">
       <div class="g1-walkers" role="group" aria-label="Walking policy">
-        <button type="button" data-walker="push" aria-pressed="${start === "push"}">Unitree's policy</button>
-        <button type="button" data-walker="carry" aria-pressed="${start === "carry"}">My policy, with a box</button>
+        <button type="button" data-walker="push" aria-pressed="${start === "push"}">Unitree: walk</button>
+        <button type="button" data-walker="carry" aria-pressed="${start === "carry"}">Mine: box</button>
+        <button type="button" data-walker="steps" aria-pressed="${start === "steps"}">ETH: steps</button>
       </div>
       <label data-box ${start === "carry" ? "" : "hidden"}>Box <input type="range" min="0" max="${MAX_BOX_KG}" step="0.5" value="3" aria-label="Weight of the box in kilograms"> <output>3 kg</output></label>
+      <label data-step ${start === "steps" ? "" : "hidden"}>Step <input type="range" min="${STEP_CM.min}" max="${STEP_CM.max}" step="1" value="${STEP_CM.start}" aria-label="Height of the next step in centimetres"> <output>${STEP_CM.start} cm</output></label>
       <label data-force>Push <input type="range" min="50" max="400" step="10" value="120" aria-label="Push force in newtons"> <output>120 N</output></label>
       <button type="button" data-push="left">Left</button>
       <button type="button" data-push="right">Right</button>
@@ -317,6 +344,8 @@ export async function mount(root, start = "push") {
   const output = root.querySelector("[data-force] output");
   const boxLabel = root.querySelector("[data-box]");
   const boxSlider = boxLabel.querySelector("input");
+  const stepLabel = root.querySelector("[data-step]");
+  const stepSlider = stepLabel.querySelector("input");
   const view = new View(canvas, sim);
   let score = { stood: 0, pushes: 0 };
   let pending = null; // the push being judged: { force, at }
@@ -333,8 +362,7 @@ export async function mount(root, start = "push") {
     view.centre.set(0, 0, view.centre.z);
     pending = null;
     fellAt = null;
-    const hint = sim.setBox ? "Change the weight, or click the robot to push it." : "Click the robot to push it. Drag to look around.";
-    say(score.pushes ? `${tally()}. Click the robot to push it again.` : hint);
+    say(score.pushes ? `${tally()}. Click the robot to push it again.` : HINTS[chosen]);
   };
   const push = (angle) => {
     if (sim.fallen || sim.dropped || pending) return;
@@ -352,6 +380,10 @@ export async function mount(root, start = "push") {
     boxLabel.querySelector("output").textContent = `${boxSlider.value} kg`;
     sim.setBox?.(Number(boxSlider.value));
   });
+  stepSlider.addEventListener("input", () => {
+    stepLabel.querySelector("output").textContent = `${stepSlider.value} cm`;
+    sim.setStep?.(Number(stepSlider.value) / 100);
+  });
   const walkers = [...root.querySelectorAll("[data-walker]")];
   let chosen = start;
   const choose = async (walker) => {
@@ -365,15 +397,17 @@ export async function mount(root, start = "push") {
     } catch (error) {
       console.error(error);
       view.show(sim);
-      chosen = sim.setBox ? "carry" : "push";
+      chosen = Object.keys(sims).find((key) => sims[key] === sim);
       say("The other policy could not be loaded.", "bad");
       return;
     }
     sim = sims[walker];
     sim.setBox?.(Number(boxSlider.value));
+    sim.setStep?.(Number(stepSlider.value) / 100);
     boxLabel.hidden = !sim.setBox;
+    stepLabel.hidden = !sim.setStep;
     for (const b of walkers) b.setAttribute("aria-pressed", String(b.dataset.walker === walker));
-    canvas.setAttribute("aria-label", sim.setBox ? CARRY_LABEL : PUSH_LABEL);
+    canvas.setAttribute("aria-label", LABELS[walker]);
     score = { stood: 0, pushes: 0 };
     owed = 0;
     reset();

@@ -1,0 +1,38 @@
+{
+ "speed_m_s": 0.5,
+ "platforms": 2,
+ "trials": 20,
+ "seed": 1,
+ "results": [
+  {
+   "height_cm": 5,
+   "passed": 20,
+   "fell": 0
+  },
+  {
+   "height_cm": 10,
+   "passed": 20,
+   "fell": 0
+  },
+  {
+   "height_cm": 15,
+   "passed": 20,
+   "fell": 0
+  },
+  {
+   "height_cm": 20,
+   "passed": 20,
+   "fell": 0
+  },
+  {
+   "height_cm": 25,
+   "passed": 20,
+   "fell": 0
+  },
+  {
+   "height_cm": 30,
+   "passed": 20,
+   "fell": 0
+  }
+ ]
+}
