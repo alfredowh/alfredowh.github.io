@@ -1026,6 +1026,7 @@ section h2 {
 .pills-label { margin: 1.1rem 0 0; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
 .top .hero-card .links { margin-top: 1.5rem; gap: 0.5rem; }
 .top .hero-card .btn { padding: 0.55rem 0.9rem; font-size: 0.95rem; }
+.btn.icon { display: inline-flex; align-items: center; justify-content: center; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 720px) {
   .top { grid-template-columns: minmax(0, 1fr); }
